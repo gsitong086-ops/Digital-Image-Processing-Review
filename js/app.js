@@ -1,0 +1,538 @@
+// 数字图像处理复习系统 · 主逻辑（本地静态，无后端依赖）
+(function () {
+  "use strict";
+
+  var LS_KEY = "dip_review_v1";
+  var chapters = [window.KB_CH1, window.KB_CH2, window.KB_CH3, window.KB_CH4,
+    window.KB_CH5, window.KB_CH6, window.KB_CH7, window.KB_CH8];
+
+  // ---------- 汇总索引 ----------
+  var points = [];   // 全部知识点
+  var formulas = window.KB_FORMULAS || [];
+  var terms = window.KB_GLOSSARY || [];
+  var algorithms = window.KB_ALGORITHMS || [];
+  var homework = (window.KB_HOMEWORK && window.KB_HOMEWORK.items) || [];
+  var textbook = window.KB_TEXTBOOK || [];
+  var transcript = window.KB_TRANSCRIPT || { status: "pending", entries: [] };
+
+  chapters.forEach(function (ch) {
+    ch.sections.forEach(function (sec) {
+      sec.points.forEach(function (p) {
+        p.chapterId = ch.id;
+        p.chapterTitle = "第" + ch.no + "章 " + ch.title;
+        p.sectionTitle = sec.title;
+        points.push(p);
+      });
+    });
+  });
+
+  var formulaById = {}; formulas.forEach(function (f) { formulaById[f.id] = f; });
+  var pointById = {}; points.forEach(function (p) { pointById[p.id] = p; });
+
+  // ---------- 本地状态 ----------
+  var defaultState = { favorites: [], mastered: [], todo: [], notes: {}, wrong: [], recent: [], theme: "light" };
+  var state = loadState();
+
+  function loadState() {
+    try {
+      var raw = localStorage.getItem(LS_KEY);
+      if (raw) return Object.assign({}, defaultState, JSON.parse(raw));
+    } catch (e) {}
+    return Object.assign({}, defaultState);
+  }
+  function saveState() { localStorage.setItem(LS_KEY, JSON.stringify(state)); }
+
+  // ---------- 工具 ----------
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function byId(id) { return document.getElementById(id); }
+  function chapterName(id) { var c = chapters.find(function (x) { return x.id === id; }); return c ? "第" + c.no + "章 " + c.title : id; }
+  function chapterOfF(f) { return chapterName(f.chapter); }
+
+  function setTheme(t) {
+    state.theme = t; document.documentElement.setAttribute("data-theme", t); saveState();
+  }
+  setTheme(state.theme);
+
+  // ---------- 视图切换 ----------
+  var currentView = "home";
+  var viewTitles = {
+    home: "首页总览", chapters: "章节知识库", formulas: "公式速查", algorithms: "算法专题",
+    assistant: "答题助手", cheat: "考前速查", review: "复习管理", sources: "资料中心", glossary: "术语表"
+  };
+
+  function switchView(v) {
+    currentView = v;
+    document.querySelectorAll(".nav-item").forEach(function (b) { b.classList.toggle("active", b.dataset.view === v); });
+    byId("breadcrumb").textContent = viewTitles[v];
+    render();
+  }
+
+  function recordRecent(id) {
+    state.recent = state.recent.filter(function (x) { return x !== id; });
+    state.recent.unshift(id);
+    if (state.recent.length > 12) state.recent.pop();
+    saveState();
+  }
+
+  // ---------- 渲染分发 ----------
+  function render() {
+    var v = byId("view");
+    if (currentView === "home") renderHome(v);
+    else if (currentView === "chapters") renderChapters(v);
+    else if (currentView === "formulas") renderFormulas(v);
+    else if (currentView === "algorithms") renderAlgorithms(v);
+    else if (currentView === "assistant") renderAssistant(v);
+    else if (currentView === "cheat") renderCheat(v);
+    else if (currentView === "review") renderReview(v);
+    else if (currentView === "sources") renderSources(v);
+    else if (currentView === "glossary") renderGlossary(v);
+    updateStatus();
+  }
+
+  function updateStatus() {
+    var msg = "章节 " + chapters.length + " · 知识点 " + points.length + " · 公式 " + formulas.length +
+      " · 算法 " + algorithms.length;
+    if (transcript.status === "ready") msg += " · 录音重点已导入";
+    byId("data-status").textContent = msg;
+  }
+
+  // ---------- 首页 ----------
+  function renderHome(v) {
+    var mastered = state.mastered.length;
+    var todo = state.todo.length;
+    var fav = state.favorites.length;
+    var recentItems = state.recent.slice(0, 6).map(function (id) { return pointById[id]; }).filter(Boolean);
+    var highFreq = ["c3-1-4", "c3-2-2", "c3-3-4", "c4-2-4", "c4-4-1", "c5-3-3", "c7-2-1", "c7-2-2"]
+      .map(function (id) { return pointById[id]; }).filter(Boolean);
+
+    v.innerHTML =
+      '<div class="grid cols-3">' +
+      statCard("章节总数", chapters.length) + statCard("知识点总数", points.length) + statCard("公式总数", formulas.length) +
+      statCard("作业题数量", homework.length) + statCard("已掌握", mastered) + statCard("待复习", todo) +
+      "</div>" +
+      '<div class="grid cols-2" style="margin-top:16px">' +
+      '<div class="card"><h3>最近查看</h3>' +
+      (recentItems.length ? recentItems.map(pointMini).join("") : '<div class="empty">暂无记录，点击知识点后会出现在这里。</div>') +
+      "</div>" +
+      '<div class="card"><h3>高频知识点入口</h3>' +
+      highFreq.map(pointMini).join("") + "</div>" +
+      "</div>" +
+      '<div class="card" style="margin-top:16px"><h3>课程与考试说明</h3>' +
+      '<div class="sub">' + esc(window.KB_META.name) + " · " + esc(window.KB_META.code) + "</div>" +
+      '<div class="sub" style="margin-top:8px">' + esc(window.KB_META.scope) + "</div>" +
+      '<div class="sub" style="margin-top:8px">期末考核占比：' +
+      window.KB_META.exam.score.map(function (s) { return esc(s.type) + " " + esc(s.weight); }).join("；") + "</div>" +
+      '<div class="note-warn" style="margin-top:10px">' + esc(window.KB_META.note) + "</div>" +
+      "</div>";
+
+    bindPointClicks(v);
+  }
+  function statCard(label, num) {
+    return '<div class="card"><div class="sub">' + esc(label) + '</div><div class="stat-num">' + num + "</div></div>";
+  }
+  function pointMini(p) {
+    return '<div class="sub" style="margin:6px 0;cursor:pointer" data-point="' + p.id + '">' +
+      '<span class="tag">' + esc(p.chapterTitle) + "</span>" + esc(p.title) + "</div>";
+  }
+
+  // ---------- 章节知识库 ----------
+  var selectedChapter = chapters[0].id;
+  function renderChapters(v) {
+    var ch = chapters.find(function (x) { return x.id === selectedChapter; }) || chapters[0];
+    var nav = '<div class="filter-row">' + chapters.map(function (c) {
+      return '<button class="btn" data-ch="' + c.id + '">' + c.no + ". " + esc(c.title) + "</button>";
+    }).join("") + "</div>";
+
+    var sections = ch.sections.map(function (sec) {
+      var pts = sec.points.map(pointCard).join("");
+      return '<div class="section-block"><h3>' + esc(sec.title) + ' <span class="tag level-' + esc(sec.level) + '">' + esc(sec.level) + "</span></h3>" + pts + "</div>";
+    }).join("");
+
+    v.innerHTML = nav +
+      '<div class="card"><div class="chapter-head"><h2>第' + ch.no + "章 " + esc(ch.title) + "</h2></div>" +
+      '<div class="sub">教学目标：' + esc(ch.objective) + "</div>" + sections + "</div>";
+
+    v.querySelectorAll("[data-ch]").forEach(function (b) {
+      b.onclick = function () { selectedChapter = b.dataset.ch; renderChapters(v); };
+    });
+    bindPointClicks(v);
+  }
+
+  function pointCard(p) {
+    var stateTag = "";
+    if (state.mastered.indexOf(p.id) >= 0) stateTag = '<span class="tag" style="background:#dcfce7;color:#166534">已掌握</span>';
+    else if (state.todo.indexOf(p.id) >= 0) stateTag = '<span class="tag" style="background:#fef3c7;color:#b45309">待复习</span>';
+    if (state.favorites.indexOf(p.id) >= 0) stateTag += '<span class="tag" style="background:#ede9fe;color:#6d28d9">★ 收藏</span>';
+
+    var def = p.definition ? "<div class='point-body'><b>定义：</b>" + esc(p.definition) + "</div>" : "";
+    var bullets = p.bullets && p.bullets.length ? "<ul>" + p.bullets.map(function (b) { return "<li>" + esc(b) + "</li>"; }).join("") + "</ul>" : "";
+    var formulas = (p.formulas || []).map(function (f) {
+      return '<div class="formula-line">' + esc(f.expr) + (f.meaning ? "<br><span class='sub'>" + esc(f.meaning) + "</span>" : "") + "</div>";
+    }).join("");
+    var pitfalls = p.pitfalls && p.pitfalls.length ? "<div class='point-body'><b>易错点：</b><ul>" + p.pitfalls.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul></div>" : "";
+    var relations = p.relations && p.relations.length ? "<div class='source-line'>相关：" + p.relations.map(function (r) { return '<span class="rel-chip" data-term="' + esc(r) + '">' + esc(r) + "</span>"; }).join("、") + "</div>" : "";
+    var sources = p.sources && p.sources.length ? "<div class='source-line'>来源：" + p.sources.map(function (s) { return esc(s.type) + " · " + esc(s.file) + " " + esc(s.loc || ""); }).join("；") + "</div>" : "";
+    var note = state.notes[p.id] ? "<div class='source-line'>笔记：" + esc(state.notes[p.id]) + "</div>" : "";
+
+    return '<div class="point" data-point="' + p.id + '">' +
+      '<div class="point-head"><div class="point-title">' + esc(p.title) + "</div><div>" +
+      '<span class="tag level-' + esc(p.level) + '">' + esc(p.level) + "</span>" + stateTag + "</div></div>" +
+      '<div class="point-body">' + def + bullets + formulas + pitfalls + "</div>" + relations + note + sources +
+      '<div class="review-actions">' +
+      reviewBtn("收藏", "favorites", p.id) + reviewBtn("标记掌握", "mastered", p.id) + reviewBtn("待复习", "todo", p.id) +
+      '<button class="btn" data-note="' + p.id + '">记笔记</button>' +
+      "</div></div>";
+  }
+
+  function reviewBtn(label, key, id) {
+    var on = state[key].indexOf(id) >= 0;
+    return '<button class="btn" data-review="' + key + ":" + id + '" style="' + (on ? "border-color:var(--accent);color:var(--accent)" : "") + '">' +
+      (on ? "✓ " : "") + label + "</button>";
+  }
+
+  // ---------- 公式速查 ----------
+  function renderFormulas(v) {
+    v.innerHTML = '<div class="filter-row"><select id="f-filter"><option value="">全部章节</option>' +
+      chapters.map(function (c) { return "<option value='" + c.id + "'>第" + c.no + "章 " + esc(c.title) + "</option>"; }).join("") +
+      "</select></div><div class='grid cols-2' id='f-list'></div>";
+    var list = byId("f-list");
+    function draw() {
+      var ch = byId("f-filter").value;
+      var items = formulas.filter(function (f) { return !ch || f.chapter === ch; });
+      list.innerHTML = items.map(function (f) {
+        var syms = f.symbols && f.symbols.length ? "<div>" + f.symbols.map(function (s) {
+          return '<div class="symbol-row"><b>' + esc(s.s) + "</b>：" + esc(s.m) + "</div>";
+        }).join("") + "</div>" : "";
+        var cond = f.condition ? '<div class="source-line">适用条件：' + esc(f.condition) + "</div>" : "";
+        var src = f.source && f.source.length ? '<div class="source-line">来源：' + f.source.map(function (s) { return esc(s.type) + " " + esc(s.loc || ""); }).join("；") + "</div>" : "";
+        return '<div class="card formula-card"><h3>' + esc(f.name) + ' <span class="tag">' + esc(chapterName(f.chapter)) + "</span></h3>" +
+          '<div class="formula-expr">' + esc(f.expr) + "</div>" + syms +
+          '<div class="sub">' + esc(f.meaning) + "</div>" + cond + src + "</div>";
+      }).join("") || '<div class="empty">该章节暂无公式。</div>';
+    }
+    byId("f-filter").onchange = draw;
+    draw();
+  }
+
+  // ---------- 算法专题 ----------
+  function renderAlgorithms(v) {
+    v.innerHTML = '<div class="grid cols-2">' + algorithms.map(function (a) {
+      var steps = a.steps.map(function (s, i) { return "<li>" + esc(s) + "</li>"; }).join("");
+      var pros = a.pros ? "<div class='symbol-row'><b>优点：</b>" + esc(a.pros) + "</div>" : "";
+      var cons = a.cons ? "<div class='symbol-row'><b>局限：</b>" + esc(a.cons) + "</div>" : "";
+      return '<div class="card algo-card"><h3>' + esc(a.name) + ' <span class="tag">' + esc(chapterName(a.chapter)) + "</span></h3>" +
+        '<div class="sub">' + esc(a.principle) + "</div>" +
+        '<div class="algo-meta"><span class="tag">输入/输出：' + esc(a.io) + "</span><span class='tag'>题型：" + esc(a.examType) + "</span></div>" +
+        "<ol class='algo-step'>" + steps + "</ol>" + pros + cons +
+        '<div class="source-line">应用：' + esc(a.app) + "　相关：" + esc(a.related.join("、")) + "</div></div>";
+    }).join("") + "</div>";
+  }
+
+  // ---------- 答题助手 ----------
+  function renderAssistant(v) {
+    v.innerHTML =
+      '<div class="card"><h3>输入题目，本地检索课程依据</h3>' +
+      '<textarea class="assistant-input" id="assistant-input" placeholder="粘贴题目，例如：简述直方图均衡化的原理与步骤；写出维纳滤波传递函数；比较均值滤波与中值滤波。"></textarea>' +
+      '<div class="review-actions" style="margin-top:10px"><button class="btn" id="assistant-run">检索相关依据</button>' +
+      '<button class="btn" id="assistant-clear">清空</button></div>' +
+      '<div class="note-warn">本助手仅做本地知识库检索与资料匹配，不连接实时 AI；答案以课件/教材为依据，依据不足时会明确说明，不编造。</div>' +
+      "</div><div class='assistant-result' id='assistant-out'></div>";
+
+    byId("assistant-run").onclick = function () { runAssistant(); };
+    byId("assistant-clear").onclick = function () { byId("assistant-input").value = ""; byId("assistant-out").innerHTML = ""; };
+    byId("assistant-input").addEventListener("keydown", function (e) { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) runAssistant(); });
+  }
+
+  function tokenize(q) {
+    return q.toLowerCase().split(/[\s,，。、；;：:（）()\/\-—]+/).filter(function (t) { return t.length >= 2; });
+  }
+  function scoreMatch(q, text, title) {
+    var tokens = tokenize(q);
+    var low = (text || "").toLowerCase();
+    var tLow = title ? title.toLowerCase() : "";
+    var score = 0;
+    tokens.forEach(function (t) {
+      if (low.indexOf(t) >= 0) score += 1;
+      if (tLow.indexOf(t) >= 0) score += 2;
+    });
+    var qPlain = q.toLowerCase().replace(/\s+/g, "");
+    if (tLow.replace(/\s+/g, "").indexOf(qPlain) >= 0) score += 4;
+    if (low.indexOf(qPlain) >= 0) score += 3;
+    return score;
+  }
+  function runAssistant() {
+    var q = byId("assistant-input").value.trim();
+    var out = byId("assistant-out");
+    if (!q) { out.innerHTML = '<div class="note-warn">请先输入题目内容。</div>'; return; }
+    var tokens = tokenize(q);
+    var scored = [];
+
+    points.forEach(function (p) {
+      var text = [p.title, p.definition, (p.bullets || []).join(" "), (p.pitfalls || []).join(" ")].join(" ");
+      var score = scoreMatch(q, text, p.title);
+      if (score > 0) scored.push({ kind: "知识点", score: score, item: p });
+    });
+    formulas.forEach(function (f) {
+      var text = [f.name, f.expr, f.meaning, (f.symbols || []).map(function (s) { return s.m; }).join(" ")].join(" ");
+      var score = scoreMatch(q, text, f.name);
+      if (score > 0) scored.push({ kind: "公式", score: score, item: f });
+    });
+    algorithms.forEach(function (a) {
+      var text = [a.name, a.principle, a.io, a.steps.join(" ")].join(" ");
+      var score = scoreMatch(q, text, a.name);
+      if (score > 0) scored.push({ kind: "算法", score: score, item: a });
+    });
+    homework.forEach(function (h) {
+      var text = [h.title, h.text, h.knowledge.join(" ")].join(" ");
+      var score = scoreMatch(q, text, h.title);
+      if (score > 0) scored.push({ kind: "作业", score: score, item: h });
+    });
+
+    scored.sort(function (a, b) { return b.score - a.score; });
+    var top = scored.slice(0, 6);
+
+    if (!top.length) {
+      out.innerHTML = '<div class="note-warn">当前知识库中没有检索到与题目直接匹配的概念、公式或算法；请核对关键词，或在章节知识库 / 公式速查中按章节浏览。</div>';
+      return;
+    }
+
+    var html = '<div class="answer-block"><h4>检索到的课程依据（按相关度排序）</h4><div class="sub">题目：' + esc(q) + "</div></div>";
+    html += top.map(function (r) {
+      if (r.kind === "知识点") {
+        var p = r.item;
+        return '<div class="answer-block"><h4><span class="tag">' + esc(p.chapterTitle) + "</span> " + esc(p.title) + "</h4>" +
+          '<div class="sub">' + esc(p.definition) + "</div>" +
+          (p.bullets ? "<ul>" + p.bullets.map(function (b) { return "<li>" + esc(b) + "</li>"; }).join("") + "</ul>" : "") +
+          (p.formulas ? p.formulas.map(function (f) { return '<div class="formula-line">' + esc(f.expr) + "</div>"; }).join("") : "") +
+          '<div class="source-line">来源：' + p.sources.map(function (s) { return esc(s.type) + " " + esc(s.loc || ""); }).join("；") + "</div></div>";
+      }
+      if (r.kind === "公式") {
+        var f = r.item;
+        return '<div class="answer-block"><h4>公式：' + esc(f.name) + "</h4><div class='formula-expr'>" + esc(f.expr) + "</div>" +
+          '<div class="sub">' + esc(f.meaning) + "</div>" +
+          (f.symbols ? f.symbols.map(function (s) { return '<div class="symbol-row"><b>' + esc(s.s) + "</b>：" + esc(s.m) + "</div>"; }).join("") : "") + "</div>";
+      }
+      if (r.kind === "算法") {
+        var a = r.item;
+        return '<div class="answer-block"><h4>算法：' + esc(a.name) + "</h4><div class='sub'>" + esc(a.principle) + "</div>" +
+          "<ol>" + a.steps.map(function (s) { return "<li>" + esc(s) + "</li>"; }).join("") + "</ol></div>";
+      }
+      var h = r.item;
+      return '<div class="answer-block"><h4>相关作业：' + esc(h.title) + "</h4><div class='sub'>" + esc(h.text) + "</div></div>";
+    }).join("");
+
+    var relatedHw = homework.filter(function (h) { return h.chapter && top.some(function (r) { return r.item.chapter === h.chapter; }); });
+    if (relatedHw.length) html += '<div class="answer-block"><h4>相关作业题</h4>' + relatedHw.map(function (h) { return '<div class="sub">' + esc(h.title) + "：" + esc(h.text) + "</div>"; }).join("") + "</div>";
+    out.innerHTML = html;
+  }
+
+  // ---------- 考前速查 ----------
+  function renderCheat(v) {
+    var core = chapters.map(function (c) {
+      var titles = c.sections.map(function (s) { return s.title; }).join("、");
+      return "<li><b>第" + c.no + "章 " + esc(c.title) + "</b>：" + esc(titles) + "</li>";
+    }).join("");
+
+    var keyIds = ["f-invert", "f-log", "f-power", "f-heq", "f-lap", "f-grad", "f-dft2", "f-conv", "f-filt", "f-glpf", "f-wiener", "f-erode", "f-dilate", "f-open", "f-close", "f-tophat"];
+    var fHtml = formulas.filter(function (f) { return keyIds.indexOf(f.id) >= 0; }).map(function (f) {
+      return "<li><b>" + esc(f.name) + "</b>：" + esc(f.expr) + "</li>";
+    }).join("");
+    var algoHtml = algorithms.map(function (a) {
+      return "<li><b>" + esc(a.name) + "</b>：" + esc(a.steps.join(" → ")) + "</li>";
+    }).join("");
+    var pitHtml = points.filter(function (p) { return p.pitfalls && p.pitfalls.length; }).map(function (p) {
+      return "<li><b>" + esc(p.title) + "</b>：" + p.pitfalls.map(esc).join("；") + "</li>";
+    }).join("");
+
+    v.innerHTML =
+      '<div class="cheat-grid">' +
+      '<div class="card cheat-card"><h4>章节索引</h4><ul>' + core + "</ul></div>" +
+      '<div class="card cheat-card"><h4>重要公式</h4><ul>' + fHtml + "</ul></div>" +
+      '<div class="card cheat-card"><h4>算法步骤</h4><ul>' + algoHtml + "</ul></div>" +
+      '<div class="card cheat-card"><h4>易错点</h4><ul>' + pitHtml + "</ul></div>" +
+      "</div>" +
+      '<div class="note-warn" style="margin-top:16px">考前速查为紧凑索引；完整定义、推导与例题请回到章节知识库与公式速查查看。录音重点将在第二阶段补充到本页。</div>';
+  }
+
+  // ---------- 复习管理 ----------
+  function renderReview(v) {
+    var total = points.length;
+    var mastered = state.mastered.length;
+    var pct = total ? Math.round(mastered / total * 100) : 0;
+    var byChapter = chapters.map(function (c) {
+      var ps = points.filter(function (p) { return p.chapterId === c.id; });
+      var m = ps.filter(function (p) { return state.mastered.indexOf(p.id) >= 0; }).length;
+      return '<div class="symbol-row"><b>第' + c.no + "章 " + esc(c.title) + "</b>：" + m + "/" + ps.length + " 已掌握</div>";
+    }).join("");
+
+    v.innerHTML =
+      '<div class="grid cols-3">' +
+      statCard("已掌握", mastered) + statCard("收藏", state.favorites.length) + statCard("待复习", state.todo.length) +
+      "</div>" +
+      '<div class="card" style="margin-top:16px"><h3>整体进度</h3><div class="progress-bar"><i style="width:' + pct + '%"></i></div>' +
+      '<div class="symbol-row" style="margin-top:8px">' + pct + "%（" + mastered + "/" + total + "）</div>" + byChapter + "</div>" +
+      '<div class="grid cols-2" style="margin-top:16px">' +
+      reviewCard("★ 收藏", state.favorites) + reviewCard("待复习", state.todo) +
+      "</div>" +
+      '<div class="card" style="margin-top:16px"><h3>错题 / 待巩固记录</h3>' +
+      (state.wrong.length ? state.wrong.map(function (w) { return '<div class="sub" style="margin:6px 0">· ' + esc(w) + '</div>'; }).join("") : '<div class="empty">暂无。可在知识点上点击“记笔记”，或在此追加错题。</div>') +
+      '<div class="review-actions" style="margin-top:10px"><input type="text" id="wrong-input" placeholder="记录一道错题 / 薄弱点" style="padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel-2);color:var(--text);flex:1;min-width:200px"><button class="btn" id="wrong-add">添加</button></div></div>';
+
+    bindReview(v);
+    byId("wrong-add").onclick = function () {
+      var t = byId("wrong-input").value.trim();
+      if (t) { state.wrong.push(t); saveState(); renderReview(v); }
+    };
+  }
+  function reviewCard(title, ids) {
+    var items = ids.map(function (id) { var p = pointById[id]; return p ? '<div class="sub" style="margin:6px 0;cursor:pointer" data-point="' + p.id + '">' + esc(p.title) + "</div>" : ""; }).join("");
+    return '<div class="card"><h3>' + title + "（" + ids.length + "）</h3>" + (items || '<div class="empty">暂无。</div>') + "</div>";
+  }
+  function bindReview(v) {
+    v.querySelectorAll("[data-point]").forEach(function (el) {
+      el.onclick = function () { recordRecent(el.dataset.point); switchView("chapters"); selectedChapter = pointById[el.dataset.point].chapterId; render(); };
+    });
+  }
+
+  // ---------- 资料中心 ----------
+  function renderSources(v) {
+    var rows = (window.KB_SOURCES || []).map(function (s) {
+      var size = s.size ? (s.size / 1024).toFixed(0) + " KB" : "";
+      return '<div class="source-row"><div><div class="point-title">' + esc(s.file) + '</div>' +
+        '<div class="meta">类型：' + esc(s.type) + " · 状态：" + esc(s.status) + (s.reason ? " · " + esc(s.reason) : "") + "</div></div>" +
+        '<div class="meta">' + size + "</div></div>";
+    }).join("");
+    var tb = '<div class="card" style="margin-top:16px"><h3>教材章节索引（Gonzalez 第四版）</h3>' +
+      '<div class="sub">共 ' + textbook.length + " 个小节，点击可在章节知识库定位。</div>" +
+      textbook.slice(0, 60).map(function (t) { return '<div class="source-row"><div class="sub">[' + esc(chapterName(t.chapter)) + "] " + esc(t.title) + "</div><div class='meta'>p" + t.page + "</div></div>"; }).join("") + "</div>";
+    v.innerHTML = '<div class="card"><h3>本地课程资料</h3><div class="sub">原始资料保留在课程资料目录，本站只建立索引与定位；未上传原件不纳入版本管理。</div>' + rows + "</div>" + tb;
+  }
+
+  // ---------- 术语表 ----------
+  function renderGlossary(v) {
+    v.innerHTML = '<div class="grid cols-3">' + terms.map(function (g) {
+      return '<div class="card"><h3>' + esc(g.term) + ' <span class="tag">' + esc(chapterName(g.chapter)) + "</span></h3><div class='sub'>" + esc(g.definition) + "</div></div>";
+    }).join("") + "</div>";
+  }
+
+  // ---------- 搜索 ----------
+  function globalSearch(q) {
+    var tokens = tokenize(q);
+    if (!tokens.length) return [];
+    var out = [];
+    points.forEach(function (p) {
+      var text = [p.title, p.definition, (p.bullets || []).join(" "), (p.pitfalls || []).join(" ")].join(" ");
+      var score = scoreMatch(q, text, p.title);
+      if (score) out.push({ kind: "知识点", score: score, id: p.id, title: p.title, snippet: p.definition, chapter: p.chapterTitle, loc: (p.sources || []).map(function (s) { return s.type + " " + (s.loc || ""); }).join("；") });
+    });
+    formulas.forEach(function (f) {
+      var text = [f.name, f.expr, f.meaning].join(" ");
+      var score = scoreMatch(q, text, f.name);
+      if (score) out.push({ kind: "公式", score: score, id: f.id, title: f.name, snippet: f.expr, chapter: chapterName(f.chapter), loc: "教材/课件" });
+    });
+    algorithms.forEach(function (a) {
+      var text = [a.name, a.principle].join(" ");
+      var score = scoreMatch(q, text, a.name);
+      if (score) out.push({ kind: "算法", score: score, id: a.id, title: a.name, snippet: a.principle, chapter: chapterName(a.chapter), loc: "" });
+    });
+    terms.forEach(function (g) {
+      var text = [g.term, g.definition].join(" ");
+      var score = scoreMatch(q, text, g.term);
+      if (score) out.push({ kind: "术语", score: score, id: g.id, title: g.term, snippet: g.definition, chapter: chapterName(g.chapter), loc: "" });
+    });
+    homework.forEach(function (h) {
+      var text = [h.title, h.text, h.knowledge.join(" ")].join(" ");
+      var score = scoreMatch(q, text, h.title);
+      if (score) out.push({ kind: "作业", score: score, id: "hw-" + h.no, title: h.title, snippet: h.text, chapter: h.chapter ? chapterName(h.chapter) : "—", loc: h.source.loc });
+    });
+    out.sort(function (a, b) { return b.score - a.score; });
+    return out;
+  }
+
+  function showSearch(q) {
+    var results = globalSearch(q);
+    var v = byId("view");
+    v.innerHTML = '<div class="card"><h3>搜索：' + esc(q) + '（' + results.length + " 条）</h3>" +
+      (results.length ? results.map(function (r) {
+        return '<div class="result-item" data-result="' + esc(r.id) + '" data-kind="' + r.kind + '">' +
+          '<div class="result-title"><span class="tag">' + r.kind + "</span>" + esc(r.title) + ' <span class="tag">' + esc(r.chapter) + "</span></div>" +
+          '<div class="result-snippet">' + esc(r.snippet) + "</div>" +
+          (r.loc ? '<div class="source-line">' + esc(r.loc) + "</div>" : "") + "</div>";
+      }).join("") : '<div class="empty">未找到匹配内容。</div>') + "</div>";
+
+    v.querySelectorAll("[data-result]").forEach(function (el) {
+      el.onclick = function () {
+        var id = el.dataset.result, kind = el.dataset.kind;
+        if (kind === "知识点") { var p = pointById[id]; if (p) { recordRecent(id); selectedChapter = p.chapterId; switchView("chapters"); } }
+        else if (kind === "公式") switchView("formulas");
+        else if (kind === "算法") switchView("algorithms");
+        else if (kind === "术语") switchView("glossary");
+        else switchView("review");
+      };
+    });
+  }
+
+  // ---------- 事件绑定 ----------
+  function bindPointClicks(root) {
+    root.querySelectorAll("[data-point]").forEach(function (el) {
+      el.onclick = function (e) {
+        if (e.target.closest("[data-review]") || e.target.closest("[data-note]") || e.target.closest(".rel-chip")) return;
+        recordRecent(el.dataset.point);
+        var p = pointById[el.dataset.point];
+        if (p) { selectedChapter = p.chapterId; switchView("chapters"); }
+      };
+    });
+    root.querySelectorAll("[data-review]").forEach(function (b) {
+      b.onclick = function (e) {
+        e.stopPropagation();
+        var parts = b.dataset.review.split(":");
+        var key = parts[0], id = parts[1];
+        var idx = state[key].indexOf(id);
+        if (idx >= 0) state[key].splice(idx, 1); else state[key].push(id);
+        saveState(); render();
+      };
+    });
+    root.querySelectorAll("[data-note]").forEach(function (b) {
+      b.onclick = function (e) {
+        e.stopPropagation();
+        var id = b.dataset.note;
+        var cur = state.notes[id] || "";
+        var n = prompt("为该知识点添加笔记 / 错题记录：", cur);
+        if (n !== null) { state.notes[id] = n.trim(); saveState(); render(); }
+      };
+    });
+    root.querySelectorAll("[data-term]").forEach(function (c) {
+      c.onclick = function () { byId("global-search").value = c.dataset.term; showSearch(c.dataset.term); };
+    });
+  }
+
+  document.querySelectorAll(".nav-item").forEach(function (b) {
+    b.onclick = function () { switchView(b.dataset.view); };
+  });
+  byId("theme-toggle").onclick = function () { setTheme(state.theme === "light" ? "dark" : "light"); };
+  byId("global-search").addEventListener("input", function (e) {
+    var q = e.target.value.trim();
+    if (q) { currentView = "search"; byId("breadcrumb").textContent = "全局搜索"; document.querySelectorAll(".nav-item").forEach(function (x) { x.classList.remove("active"); }); showSearch(q); }
+  });
+
+  // 导入 / 导出
+  byId("export-data").onclick = function () {
+    var blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "dip-review-backup.json";
+    a.click();
+  };
+  byId("import-data").onclick = function () { byId("import-file").click(); };
+  byId("import-file").onchange = function (e) {
+    var f = e.target.files[0]; if (!f) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      try { state = Object.assign({}, defaultState, JSON.parse(reader.result)); saveState(); render(); alert("复习数据已导入。"); }
+      catch (err) { alert("导入失败：文件格式不正确。"); }
+    };
+    reader.readAsText(f);
+  };
+
+  render();
+})();

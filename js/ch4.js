@@ -1,0 +1,224 @@
+// 第4章 频率域滤波（大纲第4章；教材第4章 p152–227）
+window.KB_CH4 = {
+  id: "ch4", no: 4, title: "频率域滤波",
+  objective: "了解傅里叶变换与频率域概念；掌握常用平滑与锐化滤波器的设计方法；理解 DFT 性质、卷积定理与空间/频域滤波的对应关系。",
+  sections: [
+    {
+      id: "ch4-1", title: "傅里叶变换基础", level: "理解",
+      points: [
+        {
+          id: "c4-1-1", title: "傅里叶分析核心思想", level: "了解",
+          definition: "任何周期重复的函数都可表示为不同频率正弦、余弦之和，每一项乘以不同系数（傅里叶级数）；非周期函数的推广即傅里叶变换。傅里叶变换的变量是频率（Hz），不是角频率。",
+          bullets: ["冲激（δ）具有取样（筛选）性质：∫δ(x−a)g(x)dx = g(a)。"],
+          relations: ["离散傅里叶变换", "卷积定理"],
+          sources: [
+            { type: "PPT课件", file: "Chapter_04a_Frequency_Filtering_(Fundamentals)v2_中文.pptx", loc: "p4,10" },
+            { type: "教材", file: "Gonzalez《数字图像处理》第四版", loc: "p154–157" }
+          ]
+        },
+        {
+          id: "c4-1-2", title: "取样、奈奎斯特定理与混叠", level: "掌握",
+          definition: "取样是用冲激串对连续函数采样；取样后信号的频谱是原频谱以 1/ΔT 为间隔的重复。为避免混叠，取样频率应满足奈奎斯特准则（高于信号最高频率的两倍）。",
+          bullets: [
+            "欠采样出现混叠；临界采样以奈奎斯特频率取样，过采样高于奈奎斯特频率。",
+            "在正确取样前提下，连续信号可由样本完美重建；混叠时重建不正确。",
+            "图像处理中周期性/近似周期性场景（重叠网格、扫描网点）采样会产生莫尔条纹，是混叠的一种表现。"
+          ],
+          relations: ["离散傅里叶变换", "空间分辨率"],
+          pitfalls: ["混叠是取样不足造成的不可恢复失真；印刷品扫描出现的莫尔条纹即属此类。"],
+          sources: [
+            { type: "PPT课件", file: "Chapter_04a_Frequency_Filtering_(Fundamentals)v2_中文.pptx", loc: "p14–21,50–56" },
+            { type: "教材", file: "Gonzalez《数字图像处理》第四版", loc: "p160–167" }
+          ]
+        }
+      ]
+    },
+    {
+      id: "ch4-2", title: "离散傅里叶变换", level: "掌握",
+      points: [
+        {
+          id: "c4-2-1", title: "一维 DFT 与 IDFT", level: "掌握",
+          definition: "长度为 N 的离散信号 f[n]，其 DFT 在 N 个频率点取值得到离散谱；DFT 以 N 为周期（复指数周期性）。IDFT 由复指数求和性质得到。",
+          formulas: [
+            { expr: "F(u) = Σ_{n=0}^{N−1} f[n] e^{−j2πun/N}", meaning: "一维离散傅里叶变换" },
+            { expr: "f[n] = (1/N) Σ_{u=0}^{N−1} F(u) e^{j2πun/N}", meaning: "一维逆离散傅里叶变换" }
+          ],
+          relations: ["二维 DFT", "循环卷积"],
+          sources: [
+            { type: "PPT课件", file: "Chapter_04a_Frequency_Filtering_(Fundamentals)v2_中文.pptx", loc: "p22–29" },
+            { type: "教材", file: "Gonzalez《数字图像处理》第四版", loc: "p168" }
+          ]
+        },
+        {
+          id: "c4-2-2", title: "二维 DFT", level: "掌握",
+          definition: "大小 M×N 的图像 f[m,n] 的二维 DFT 与 IDFT；一维 DFT 的所有性质在二维都成立。二维冲激串、二维连续函数的傅里叶变换可分离。",
+          bullets: [
+            "可分离性：二维 DFT 可分解为两次一维 DFT 计算。",
+            "例：f(x,y)=δ(x) 的变换为垂直于 x 轴的直条；f(x,y)=δ(x−y) 的变换为直线 μ+v=0。"
+          ],
+          formulas: [
+            { expr: "F(u,v) = Σ_{m=0}^{M−1} Σ_{n=0}^{N−1} f[m,n] e^{−j2π(mu/M + nv/N)}", meaning: "二维离散傅里叶变换" },
+            { expr: "f[m,n] = (1/MN) Σ_{u=0}^{M−1} Σ_{v=0}^{N−1} F(u,v) e^{j2π(mu/M + nv/N)}", meaning: "二维逆 DFT" }
+          ],
+          relations: ["一维 DFT", "卷积定理"],
+          sources: [
+            { type: "PPT课件", file: "Chapter_04a_Frequency_Filtering_(Fundamentals)v2_中文.pptx", loc: "p41–47,61" },
+            { type: "教材", file: "Gonzalez《数字图像处理》第四版", loc: "p171–178" }
+          ]
+        },
+        {
+          id: "c4-2-3", title: "二维 DFT 的性质", level: "掌握",
+          definition: "DFT 具有周期性、平移与旋转、对称性、频谱与相角分离等性质；图像在空间域平移，其频谱幅度不变，只改变相角。",
+          bullets: [
+            "周期性：DFT 覆盖 [0,M−1]，是两个背靠背的半周期；中心化后 F(0,0) 位于 (M/2,N/2)。",
+            "平移：空间域平移对应频域乘复指数，幅度谱不变。",
+            "幅度谱（频谱）反映各分量强度分布，相角反映结构信息。"
+          ],
+          relations: ["二维 DFT", "频域中心化"],
+          sources: [
+            { type: "PPT课件", file: "Chapter_04b_Frequency_Filtering_(Application)_中文.pptx", loc: "p8–15" },
+            { type: "教材", file: "Gonzalez《数字图像处理》第四版", loc: "p178–187" }
+          ]
+        },
+        {
+          id: "c4-2-4", title: "循环移位、循环卷积与线性卷积", level: "掌握",
+          definition: "循环移位是模 N 的移位，保证信号长度保持 N；循环卷积 g[n]=f[n]ⓗh[n] 使用循环移位。DFT 把循环卷积转为逐元素乘积。",
+          bullets: [
+            "线性卷积长度为 N1+N2−1。",
+            "若把信号零填充到长度 N=N1+N2−1（二维 (M1+M2−1)×(N1+N2−1)），则循环卷积等于线性卷积，且 DFT 乘积的 IDFT 就是线性卷积结果。",
+            "卷积定理：空间域卷积 ↔ 频率域逐元素乘积 G(u,v)=H(u,v)F(u,v)。"
+          ],
+          formulas: [
+            { expr: "f * h ⟺ F · H", meaning: "卷积定理：空间域卷积对应频域乘积" },
+            { expr: "N ≥ N1 + N2 − 1", meaning: "零填充长度足够时循环卷积等价于线性卷积" }
+          ],
+          relations: ["线性卷积", "循环卷积", "相关与卷积"],
+          pitfalls: ["DFT 直接得到的是循环卷积；零填充不足会发生时间混叠，结果不等于线性卷积。"],
+          sources: [
+            { type: "PPT课件", file: "Chapter_04a_Frequency_Filtering_(Fundamentals)v2_中文.pptx", loc: "p30–40,62" },
+            { type: "教材", file: "Gonzalez《数字图像处理》第四版", loc: "p188" }
+          ]
+        }
+      ]
+    },
+    {
+      id: "ch4-3", title: "频率域滤波基础", level: "掌握",
+      points: [
+        {
+          id: "c4-3-1", title: "频域滤波步骤与模型", level: "掌握",
+          definition: "频域滤波三步：计算图像 DFT 得到 F(u,v)；将 F 与滤波函数 H(u,v) 相乘；对结果做逆 DFT。基本模型 G(u,v)=H(u,v)F(u,v)，H 为滤波器传递函数。",
+          bullets: [
+            "零填充是频域滤波的重要前提，避免循环卷积混叠。",
+            "空间域与频率域滤波可互相对应：空间域核的傅里叶变换就是频域传递函数。"
+          ],
+          formulas: [
+            { expr: "G(u,v) = H(u,v) · F(u,v)", meaning: "频域滤波模型" }
+          ],
+          relations: ["卷积定理", "空间滤波"],
+          sources: [
+            { type: "PPT课件", file: "Chapter_04b_Frequency_Filtering_(Application)_中文.pptx", loc: "p16,20–23,26" },
+            { type: "教材", file: "Gonzalez《数字图像处理》第四版", loc: "p192" }
+          ]
+        }
+      ]
+    },
+    {
+      id: "ch4-4", title: "频域平滑与锐化滤波器", level: "掌握",
+      points: [
+        {
+          id: "c4-4-1", title: "低通（平滑）滤波器", level: "掌握",
+          definition: "频域平滑通过去掉高频分量实现。常用三种低通滤波器：",
+          bullets: [
+            "理想低通 ILPF：截断距原点 D₀ 之外的所有高频；空间域冲激响应为 sinc 函数，会产生振铃效应（主瓣造成模糊，旁瓣造成振铃）。",
+            "高斯低通 GaussLPF：传递函数为高斯函数，平滑过渡、无振铃，但平滑程度也较低。",
+            "巴特沃斯低通 BLPF：阶数 n 控制过渡陡度，介于理想与高斯之间；阶数越高越接近理想，振铃越明显。"
+          ],
+          formulas: [
+            { expr: "D(u,v) = √(u² + v²)", meaning: "频域点到原点的距离" },
+            { expr: "H_Gauss(u,v) = e^{−D²(u,v)/(2D₀²)}", meaning: "高斯低通传递函数" },
+            { expr: "H_BLPF(u,v) = 1 / [1 + (D(u,v)/D₀)^{2n}]", meaning: "巴特沃斯低通（n 阶，截止频率 D₀）" }
+          ],
+          relations: ["高通滤波器", "振铃效应"],
+          pitfalls: ["理想低通必然伴随振铃；高斯低通振铃最小但模糊最弱；巴特沃斯阶数越高越接近理想。"],
+          sources: [
+            { type: "PPT课件", file: "Chapter_04b_Frequency_Filtering_(Application)_中文.pptx", loc: "p27–41" },
+            { type: "教材", file: "Gonzalez《数字图像处理》第四版", loc: "p202" }
+          ]
+        },
+        {
+          id: "c4-4-2", title: "高通（锐化）滤波器", level: "掌握",
+          definition: "图像边缘和细小细节对应高频，高通滤波器只让高频通过、去掉低频。高通可由低通反推：H_hp(u,v) = 1 − H_lp(u,v)。对应理想、巴特沃斯、高斯三种高通形式。",
+          bullets: [
+            "理想高通、巴特沃斯高通、高斯高通分别与其低通版本互补。",
+            "高频强调滤波在高通基础上保留部分低频，再配合直方图均衡化增强。"
+          ],
+          formulas: [
+            { expr: "H_hp(u,v) = 1 − H_lp(u,v)", meaning: "高通由低通互补得到" }
+          ],
+          relations: ["低通滤波器", "频域拉普拉斯", "锐化空间滤波"],
+          sources: [
+            { type: "PPT课件", file: "Chapter_04b_Frequency_Filtering_(Application)_中文.pptx", loc: "p42–54" },
+            { type: "教材", file: "Gonzalez《数字图像处理》第四版", loc: "p210" }
+          ]
+        },
+        {
+          id: "c4-4-3", title: "频域拉普拉斯", level: "理解",
+          definition: "拉普拉斯在频域中对应乘 −(u²+v²)（或对应系数），是高通型锐化；其逆 DFT 结果与空间域拉普拉斯核一致，可用于边缘锐化。",
+          relations: ["拉普拉斯算子", "高通滤波器"],
+          sources: [
+            { type: "PPT课件", file: "Chapter_04b_Frequency_Filtering_(Application)_中文.pptx", loc: "p55–56" },
+            { type: "教材", file: "Gonzalez《数字图像处理》第四版", loc: "p214" }
+          ]
+        },
+        {
+          id: "c4-4-4", title: "同态滤波", level: "理解",
+          definition: "基于图像模型 f(x,y)=i(x,y)·r(x,y)，i 为光照分量（低频），r 为反射分量（高频）。取对数把乘法变为加法，DFT 后用滤波器分别压低低频、抬升高频，逆变换后取指数还原。",
+          bullets: [
+            "作用：改善光照不均、压缩动态范围、增强暗部细节。",
+            "流程：ln → DFT → H(u,v) 滤波 → IDFT → exp。"
+          ],
+          relations: ["光照—反射模型", "频率域滤波"],
+          pitfalls: ["同态滤波处理的是乘积型模型，先取对数把乘法转加法是关键一步。"],
+          sources: [
+            { type: "PPT课件", file: "Chapter_04b_Frequency_Filtering_(Application)_中文.pptx", loc: "p57" },
+            { type: "教材", file: "Gonzalez《数字图像处理》第四版", loc: "p217" }
+          ]
+        },
+        {
+          id: "c4-4-5", title: "带阻、带通与陷波滤波器", level: "了解",
+          definition: "带阻滤波器拒绝某一频率段；带通滤波器只允许某一频率段通过；陷波滤波器阻挡（或通过）某一中心频率附近的窄带，常用于去除周期噪声的离散频率点。",
+          relations: ["周期噪声", "图像复原"],
+          sources: [
+            { type: "PPT课件", file: "Chapter_04b_Frequency_Filtering_(Application)_中文.pptx", loc: "p60–64" },
+            { type: "教材", file: "Gonzalez《数字图像处理》第四版", loc: "p219" }
+          ]
+        }
+      ]
+    },
+    {
+      id: "ch4-5", title: "FFT 与空间/频域对应", level: "了解",
+      points: [
+        {
+          id: "c4-5-1", title: "快速傅里叶变换（FFT）", level: "了解",
+          definition: "基于傅里叶的技术之所以流行，得益于 FFT 算法：它把二维 DFT 的计算复杂度从直接计算的 O(N⁴) 降到 O(N²log N²)，使大图像的频域处理在合理时间内完成。",
+          bullets: ["FFT 是 DFT 的快速算法，结果与 DFT 相同，只是更快。"],
+          relations: ["二维 DFT", "频率域滤波"],
+          pitfalls: ["FFT 不改变 DFT 的数学结果，只降低计算量。"],
+          sources: [
+            { type: "PPT课件", file: "Chapter_04b_Frequency_Filtering_(Application)_中文.pptx", loc: "p67" },
+            { type: "教材", file: "Gonzalez《数字图像处理》第四版", loc: "p224" }
+          ]
+        },
+        {
+          id: "c4-5-2", title: "空间域与频率域滤波的对应", level: "理解",
+          definition: "类似的工作空间域和频域都能完成：空间域滤波更直观，频域滤波在大图像上往往更快；二者通过卷积定理和傅里叶变换一一对应。",
+          relations: ["空间滤波", "卷积定理"],
+          sources: [
+            { type: "PPT课件", file: "Chapter_04b_Frequency_Filtering_(Application)_中文.pptx", loc: "p68" },
+            { type: "教材", file: "Gonzalez《数字图像处理》第四版", loc: "p199" }
+          ]
+        }
+      ]
+    }
+  ]
+};

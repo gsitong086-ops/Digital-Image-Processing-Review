@@ -1,0 +1,13 @@
+# 中间提取产物（站点运行不依赖，本地保留）
+data/raw/
+
+# 备份与临时文件
+*.bak
+*.tmp
+*.log
+node_modules/
+.DS_Store
+Thumbs.db
+
+# 本地复习数据导出（个人状态，不入库）
+*.review-backup.json

@@ -1,0 +1,204 @@
+// 公式速查（来源：课件/教材；符号以课件原件为准）
+window.KB_FORMULAS = [
+  {
+    id: "f-mean-avg", name: "K 幅图像平均去噪", chapter: "ch2",
+    expr: "ḡ(x,y) = (1/K) Σᵢ gᵢ(x,y)；Var[ḡ] = Var[η]/K",
+    symbols: [{ s: "gᵢ", m: "第 i 幅配准的含噪图像" }, { s: "K", m: "参与平均的图像幅数" }, { s: "Var[η]", m: "噪声方差" }],
+    meaning: "零均值、空间不相关噪声在 K 幅配准图像平均后方差降为 1/K，标准差降为 1/√K。",
+    condition: "参与图像必须严格配准对齐。",
+    source: [{ type: "教材", file: "Gonzalez《数字图像处理》第四版", loc: "p65" }]
+  },
+  {
+    id: "f-invert", name: "图像反转（负片）", chapter: "ch3",
+    expr: "s = L − 1 − r",
+    symbols: [{ s: "r", m: "原始像素值" }, { s: "s", m: "处理后像素值" }, { s: "L", m: "灰度级数" }],
+    meaning: "灰度反转，增强暗区域中的亮细节。",
+    source: [{ type: "教材", file: "Gonzalez《数字图像处理》第四版", loc: "p92" }]
+  },
+  {
+    id: "f-log", name: "对数变换", chapter: "ch3",
+    expr: "s = c · ln(1 + r)",
+    symbols: [{ s: "r", m: "输入灰度" }, { s: "s", m: "输出灰度" }, { s: "c", m: "比例常数" }],
+    meaning: "把窄范围低灰度映射到宽范围输出，扩展暗部细节，适合频谱等大动态范围显示。",
+    source: [{ type: "教材", file: "Gonzalez《数字图像处理》第四版", loc: "p93" }]
+  },
+  {
+    id: "f-power", name: "幂律（伽马）变换", chapter: "ch3",
+    expr: "s = c · r^γ",
+    symbols: [{ s: "γ", m: "伽马指数" }, { s: "c", m: "比例常数" }, { s: "r", m: "输入灰度，归一化到 [0,1]" }],
+    meaning: "γ<1 抬升暗部，γ>1 压暗图像；用于伽马校正。",
+    source: [{ type: "教材", file: "Gonzalez《数字图像处理》第四版", loc: "p94" }]
+  },
+  {
+    id: "f-heq", name: "直方图均衡化", chapter: "ch3",
+    expr: "sₖ = (L−1)/(MN) Σ_{j=0}^{k} nⱼ",
+    symbols: [{ s: "nⱼ", m: "灰度 j 的像素数" }, { s: "MN", m: "图像总像素数" }, { s: "L", m: "灰度级数" }],
+    meaning: "用累积分布函数把灰度分布拉伸为近似均匀分布。",
+    source: [{ type: "教材", file: "Gonzalez《数字图像处理》第四版", loc: "p102" }]
+  },
+  {
+    id: "f-mean", name: "算术均值平滑", chapter: "ch3",
+    expr: "g(s,t) = (1/(mn)) Σ_{(x,y)∈S} f(x,y)",
+    symbols: [{ s: "S", m: "mn 像素邻域" }, { s: "f", m: "输入像素" }, { s: "g", m: "平滑后像素" }],
+    meaning: "邻域平均去噪，代价是边缘模糊。",
+    source: [{ type: "教材", file: "Gonzalez《数字图像处理》第四版", loc: "p124" }]
+  },
+  {
+    id: "f-lap", name: "拉普拉斯算子", chapter: "ch3",
+    expr: "∇²f = ∂²f/∂x² + ∂²f/∂y²",
+    symbols: [{ s: "f", m: "输入图像" }],
+    meaning: "各向同性二阶导数锐化，突出边缘与不连续处。",
+    source: [{ type: "教材", file: "Gonzalez《数字图像处理》第四版", loc: "p134" }]
+  },
+  {
+    id: "f-lap-sharp", name: "拉普拉斯锐化组合", chapter: "ch3",
+    expr: "g(x,y) = f(x,y) − ∇²f(x,y)",
+    symbols: [{ s: "f", m: "原图" }, { s: "∇²f", m: "拉普拉斯结果" }, { s: "g", m: "锐化图像" }],
+    meaning: "原图减去拉普拉斯结果，使边缘和细小细节更明显。",
+    source: [{ type: "教材", file: "Gonzalez《数字图像处理》第四版", loc: "p134" }]
+  },
+  {
+    id: "f-usm", name: "反锐化掩模（USM）", chapter: "ch3",
+    expr: "g_mask = f − b；g = f + k · g_mask",
+    symbols: [{ s: "b", m: "模糊图像" }, { s: "g_mask", m: "非锐化掩模" }, { s: "k", m: "掩模权重，k>1 为高提升滤波" }],
+    meaning: "从原图减去模糊图得到掩模，再加回原图实现锐化。",
+    source: [{ type: "教材", file: "Gonzalez《数字图像处理》第四版", loc: "p137" }]
+  },
+  {
+    id: "f-grad", name: "梯度与梯度幅值", chapter: "ch3",
+    expr: "∇f = [Gₓ Gᵧ]ᵀ；M = √(Gₓ² + Gᵧ²) ≈ |Gₓ| + |Gᵧ|",
+    symbols: [{ s: "Gₓ,Gᵧ", m: "x、y 方向梯度分量" }, { s: "M", m: "梯度幅值（边缘强度）" }],
+    meaning: "梯度指向强度增长最快方向，幅值给出边缘强度。",
+    source: [{ type: "教材", file: "Gonzalez《数字图像处理》第四版", loc: "p138" }]
+  },
+  {
+    id: "f-dft1", name: "一维 DFT / IDFT", chapter: "ch4",
+    expr: "F(u) = Σ f[n] e^{−j2πun/N}；f[n] = (1/N) Σ F(u) e^{j2πun/N}",
+    symbols: [{ s: "N", m: "信号长度" }, { s: "f[n]", m: "时域离散信号" }, { s: "F(u)", m: "频域谱" }],
+    meaning: "离散信号与其谱的傅里叶变换对。",
+    source: [{ type: "教材", file: "Gonzalez《数字图像处理》第四版", loc: "p168" }]
+  },
+  {
+    id: "f-dft2", name: "二维 DFT / IDFT", chapter: "ch4",
+    expr: "F(u,v) = ΣΣ f[m,n] e^{−j2π(mu/M + nv/N)}；f[m,n] = (1/MN) ΣΣ F(u,v) e^{j2π(mu/M + nv/N)}",
+    symbols: [{ s: "M×N", m: "图像尺寸" }, { s: "f[m,n]", m: "输入图像" }, { s: "F(u,v)", m: "二维谱" }],
+    meaning: "二维图像与其傅里叶谱的变换对，可分离为两次一维 DFT。",
+    source: [{ type: "教材", file: "Gonzalez《数字图像处理》第四版", loc: "p178" }]
+  },
+  {
+    id: "f-conv", name: "卷积定理", chapter: "ch4",
+    expr: "f * h  ⟺  F · H",
+    symbols: [{ s: "f*h", m: "空间域卷积" }, { s: "F·H", m: "频域逐元素乘积" }],
+    meaning: "空间域卷积对应频域乘积，是频域滤波的理论基础。",
+    source: [{ type: "教材", file: "Gonzalez《数字图像处理》第四版", loc: "p188" }]
+  },
+  {
+    id: "f-zero-pad", name: "循环卷积=线性卷积的零填充条件", chapter: "ch4",
+    expr: "N ≥ N₁ + N₂ − 1",
+    symbols: [{ s: "N₁,N₂", m: "两序列长度" }, { s: "N", m: "零填充后长度" }],
+    meaning: "长度足够时循环卷积等于线性卷积，避免时间混叠。",
+    source: [{ type: "教材", file: "Gonzalez《数字图像处理》第四版", loc: "p188" }]
+  },
+  {
+    id: "f-filt", name: "频域滤波模型", chapter: "ch4",
+    expr: "G(u,v) = H(u,v) · F(u,v)",
+    symbols: [{ s: "F", m: "图像谱" }, { s: "H", m: "滤波器传递函数" }, { s: "G", m: "滤波后谱" }],
+    meaning: "DFT 后乘滤波器，再 IDFT 得到滤波图像。",
+    source: [{ type: "教材", file: "Gonzalez《数字图像处理》第四版", loc: "p193" }]
+  },
+  {
+    id: "f-glpf", name: "高斯低通滤波器", chapter: "ch4",
+    expr: "H_Gauss(u,v) = e^{−D²(u,v)/(2D₀²)}",
+    symbols: [{ s: "D(u,v)", m: "到频域原点距离 √(u²+v²)" }, { s: "D₀", m: "截止频率" }],
+    meaning: "平滑过渡、无振铃的低通滤波器。",
+    source: [{ type: "教材", file: "Gonzalez《数字图像处理》第四版", loc: "p205" }]
+  },
+  {
+    id: "f-bblpf", name: "巴特沃斯低通滤波器", chapter: "ch4",
+    expr: "H_BLPF(u,v) = 1 / [1 + (D(u,v)/D₀)^{2n}]",
+    symbols: [{ s: "n", m: "阶数" }, { s: "D₀", m: "截止频率" }],
+    meaning: "阶数越高过渡越陡、越接近理想滤波器，振铃越明显。",
+    source: [{ type: "教材", file: "Gonzalez《数字图像处理》第四版", loc: "p206" }]
+  },
+  {
+    id: "f-hp", name: "高通滤波器（由低通互补）", chapter: "ch4",
+    expr: "H_hp(u,v) = 1 − H_lp(u,v)",
+    symbols: [{ s: "H_lp", m: "低通传递函数" }, { s: "H_hp", m: "高通传递函数" }],
+    meaning: "只让高频通过，突出边缘和细节。",
+    source: [{ type: "教材", file: "Gonzalez《数字图像处理》第四版", loc: "p210" }]
+  },
+  {
+    id: "f-degrad", name: "线性位置不变退化模型", chapter: "ch5",
+    expr: "g(x,y) = h(x,y) * f(x,y) + η(x,y)；G = H·F + N",
+    symbols: [{ s: "h", m: "退化函数（点扩散函数）" }, { s: "f", m: "原始图像" }, { s: "η", m: "噪声" }, { s: "g", m: "退化图像" }],
+    meaning: "退化建模为卷积退化加噪声。",
+    source: [{ type: "教材", file: "Gonzalez《数字图像处理》第四版", loc: "p258" }]
+  },
+  {
+    id: "f-inv", name: "逆滤波", chapter: "ch5",
+    expr: "F̂(u,v) = G(u,v) / H(u,v)",
+    symbols: [{ s: "H", m: "退化函数谱" }, { s: "G", m: "观测谱" }, { s: "F̂", m: "复原谱" }],
+    meaning: "无噪声时直接除 H；H 接近零处会放大噪声。",
+    source: [{ type: "教材", file: "Gonzalez《数字图像处理》第四版", loc: "p263" }]
+  },
+  {
+    id: "f-wiener", name: "维纳滤波（MMSE）", chapter: "ch5",
+    expr: "H_W = H* / [|H|² + S_ηη/S_ff]；F̂ = H_W · G",
+    symbols: [{ s: "H*", m: "H 的共轭" }, { s: "S_ff", m: "图像功率谱" }, { s: "S_ηη", m: "噪声功率谱" }],
+    meaning: "最小均方误差复原；兼顾图像与噪声统计特性。",
+    source: [{ type: "教材", file: "Gonzalez《数字图像处理》第四版", loc: "p264" }]
+  },
+  {
+    id: "f-ramp", name: "滤波反投影斜坡滤波", chapter: "ch5",
+    expr: "H(ω) = |ω|",
+    symbols: [{ s: "ω", m: "频率" }],
+    meaning: "FBP 反投影前在频域乘 |ω| 做高通滤波，消除简单反投影的模糊。",
+    source: [{ type: "教材", file: "Gonzalez《数字图像处理》第四版", loc: "p280" }]
+  },
+  {
+    id: "f-erode", name: "二值腐蚀", chapter: "ch7",
+    expr: "A ⊖ B = { z | (B)z ⊆ A }",
+    symbols: [{ s: "A", m: "前景集合" }, { s: "B", m: "结构元素" }],
+    meaning: "收缩前景，剥离凸出部分。",
+    source: [{ type: "教材", file: "Gonzalez《数字图像处理》第四版", loc: "p472" }]
+  },
+  {
+    id: "f-dilate", name: "二值膨胀", chapter: "ch7",
+    expr: "A ⊕ B = { z | (B̂)z ∩ A ≠ ∅ }",
+    symbols: [{ s: "B̂", m: "反射后的结构元素" }],
+    meaning: "加厚前景，架接缺口、修复断裂。",
+    source: [{ type: "教材", file: "Gonzalez《数字图像处理》第四版", loc: "p474" }]
+  },
+  {
+    id: "f-open", name: "开运算", chapter: "ch7",
+    expr: "A ∘ B = (A ⊖ B) ⊕ B",
+    meaning: "先腐蚀后膨胀，移除小突出对象，圆化外凸角。",
+    source: [{ type: "教材", file: "Gonzalez《数字图像处理》第四版", loc: "p476" }]
+  },
+  {
+    id: "f-close", name: "闭运算", chapter: "ch7",
+    expr: "A • B = (A ⊕ B) ⊖ B",
+    meaning: "先膨胀后腐蚀，弥合缺口裂缝，圆化内凹角。",
+    source: [{ type: "教材", file: "Gonzalez《数字图像处理》第四版", loc: "p476" }]
+  },
+  {
+    id: "f-bound", name: "边界提取", chapter: "ch7",
+    expr: "β(A) = A − (A ⊖ B)",
+    meaning: "原图减腐蚀结果得到单像素厚边界。",
+    source: [{ type: "教材", file: "Gonzalez《数字图像处理》第四版", loc: "p483" }]
+  },
+  {
+    id: "f-grad-m", name: "形态学梯度", chapter: "ch7",
+    expr: "δ(f) − ε(f)",
+    symbols: [{ s: "δ(f)", m: "灰度膨胀结果" }, { s: "ε(f)", m: "灰度腐蚀结果" }],
+    meaning: "膨胀减腐蚀，突出区域边界，平坦区域被抑制。",
+    source: [{ type: "教材", file: "Gonzalez《数字图像处理》第四版", loc: "p504" }]
+  },
+  {
+    id: "f-tophat", name: "顶帽 / 底帽变换", chapter: "ch7",
+    expr: "顶帽 T = f − (f ∘ b)；底帽 B = (f • b) − f",
+    symbols: [{ s: "f", m: "灰度图像" }, { s: "b", m: "结构元素" }],
+    meaning: "顶帽提取亮细节，底帽提取暗细节，用于校正非均匀光照。",
+    source: [{ type: "教材", file: "Gonzalez《数字图像处理》第四版", loc: "p504" }]
+  }
+];

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>数字图像处理 · 开卷考试复习系统</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-title">数字图像处理</div>
+      <div class="brand-sub">开卷考试复习系统 · SG00402</div>
+    </div>
+    <div class="search-box">
+      <input type="text" id="global-search" placeholder="搜索概念 / 公式 / 算法 / 章节…" autocomplete="off" />
+    </div>
+    <nav class="nav" id="nav">
+      <button class="nav-item active" data-view="home">首页总览</button>
+      <button class="nav-item" data-view="chapters">章节知识库</button>
+      <button class="nav-item" data-view="formulas">公式速查</button>
+      <button class="nav-item" data-view="algorithms">算法专题</button>
+      <button class="nav-item" data-view="assistant">答题助手</button>
+      <button class="nav-item" data-view="cheat">考前速查</button>
+      <button class="nav-item" data-view="review">复习管理</button>
+      <button class="nav-item" data-view="sources">资料中心</button>
+      <button class="nav-item" data-view="glossary">术语表</button>
+    </nav>
+    <div class="sidebar-footer">
+      <button class="theme-btn" id="theme-toggle">切换深色 / 浅色</button>
+      <div class="meta-mini" id="data-status">数据加载中…</div>
+    </div>
+  </aside>
+
+  <main class="content" id="content">
+    <header class="topbar">
+      <div class="breadcrumb" id="breadcrumb">首页总览</div>
+      <div class="topbar-actions">
+        <button class="btn" id="export-data">导出复习数据</button>
+        <button class="btn" id="import-data">导入复习数据</button>
+        <input type="file" id="import-file" accept=".json" hidden />
+      </div>
+    </header>
+    <section id="view" class="view"></section>
+  </main>
+
+  <div class="drawer-mask" id="drawer-mask"></div>
+
+  <!-- 数据层 -->
+  <script src="js/meta.js"></script>
+  <script src="js/sources.js"></script>
+  <script src="js/textbook.js"></script>
+  <script src="js/hw.js"></script>
+  <script src="js/ch1.js"></script>
+  <script src="js/ch2.js"></script>
+  <script src="js/ch3.js"></script>
+  <script src="js/ch4.js"></script>
+  <script src="js/ch5.js"></script>
+  <script src="js/ch6.js"></script>
+  <script src="js/ch7.js"></script>
+  <script src="js/ch8.js"></script>
+  <script src="js/formulas.js"></script>
+  <script src="js/glossary.js"></script>
+  <script src="js/algorithms.js"></script>
+  <script src="js/transcript.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
