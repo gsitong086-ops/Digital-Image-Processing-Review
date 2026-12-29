@@ -200,5 +200,26 @@ window.KB_FORMULAS = [
     symbols: [{ s: "f", m: "灰度图像" }, { s: "b", m: "结构元素" }],
     meaning: "顶帽提取亮细节，底帽提取暗细节，用于校正非均匀光照。",
     source: [{ type: "教材", file: "Gonzalez《数字图像处理》第四版", loc: "p504" }]
+  },
+  {
+    id: "f-contraharmonic", name: "反谐波（反调和）均值", chapter: "ch5",
+    expr: "ĝ(x,y) = Σ f^(Q+1) / Σ f^Q",
+    symbols: [{ s: "Q", m: "滤波器阶数：Q>0 去椒，Q<0 去盐" }, { s: "f", m: "邻域内像素" }],
+    meaning: "幂次加权平均；Q=0 退化为算术均值，Q=−1 退化为调和均值，极性取反会放大噪声。",
+    source: [{ type: "实验报告", file: "实验报告_实验4 图像复原实验.docx", loc: "二、反谐波滤波器" }]
+  },
+  {
+    id: "f-freq-lap", name: "频域拉普拉斯乘子", chapter: "ch4",
+    expr: "H(u,v) = −4π²(u² + v²)，g = f − ℒ²f",
+    symbols: [{ s: "u,v", m: "归一化频率" }, { s: "ℒ²f", m: "频域乘子反变换得到的拉普拉斯分量" }],
+    meaning: "频域实现拉普拉斯锐化，与空域 3×3 核卷积数学等价；高频增益随频率平方增长，对噪声更敏感。",
+    source: [{ type: "实验报告", file: "实验报告_实验3 频率域滤波.docx", loc: "五、频率域拉普拉斯锐化" }]
+  },
+  {
+    id: "f-recon-open", name: "重建开操作与重建顶帽", chapter: "ch7",
+    expr: "O_R(f) = R_f^D[ f ⊖ nb ]；T_R = f − O_R(f)",
+    symbols: [{ s: "R_f^D", m: "以 f 为模板的测地膨胀重建" }, { s: "nb", m: "长度 n 的水平线结构元" }],
+    meaning: "先腐蚀作标记、再以原图为模板重建；重建顶帽减去背景估计，压平不均匀照明并保留窄亮细节。",
+    source: [{ type: "实验报告", file: "实验报告_实验5形态学图像处理实验.docx", loc: "四、灰度级形态学重建" }]
   }
 ];
