@@ -31,14 +31,14 @@ window.KB_FORMULAS = [
   },
   {
     id: "f-heq", name: "直方图均衡化", chapter: "ch3",
-    expr: "sₖ = (L−1)/(MN) Σ_{j=0}^{k} nⱼ",
+    expr: "sₖ = (L−1)/MN · Σ(j=0…k) nⱼ",
     symbols: [{ s: "nⱼ", m: "灰度 j 的像素数" }, { s: "MN", m: "图像总像素数" }, { s: "L", m: "灰度级数" }],
     meaning: "用累积分布函数把灰度分布拉伸为近似均匀分布。",
     source: [{ type: "教材", file: "Gonzalez《数字图像处理》第四版", loc: "p102" }]
   },
   {
     id: "f-mean", name: "算术均值平滑", chapter: "ch3",
-    expr: "g(s,t) = (1/(mn)) Σ_{(x,y)∈S} f(x,y)",
+    expr: "g(s,t) = (1/(mn)) Σ((x,y)∈S) f(x,y)",
     symbols: [{ s: "S", m: "mn 像素邻域" }, { s: "f", m: "输入像素" }, { s: "g", m: "平滑后像素" }],
     meaning: "邻域平均去噪，代价是边缘模糊。",
     source: [{ type: "教材", file: "Gonzalez《数字图像处理》第四版", loc: "p124" }]
@@ -73,14 +73,14 @@ window.KB_FORMULAS = [
   },
   {
     id: "f-dft1", name: "一维 DFT / IDFT", chapter: "ch4",
-    expr: "F(u) = Σ f[n] e^{−j2πun/N}；f[n] = (1/N) Σ F(u) e^{j2πun/N}",
+    expr: "F(u) = Σ f[n]·exp(−j2πun/N)；f[n] = (1/N) Σ F(u)·exp(j2πun/N)",
     symbols: [{ s: "N", m: "信号长度" }, { s: "f[n]", m: "时域离散信号" }, { s: "F(u)", m: "频域谱" }],
     meaning: "离散信号与其谱的傅里叶变换对。",
     source: [{ type: "教材", file: "Gonzalez《数字图像处理》第四版", loc: "p168" }]
   },
   {
     id: "f-dft2", name: "二维 DFT / IDFT", chapter: "ch4",
-    expr: "F(u,v) = ΣΣ f[m,n] e^{−j2π(mu/M + nv/N)}；f[m,n] = (1/MN) ΣΣ F(u,v) e^{j2π(mu/M + nv/N)}",
+    expr: "F(u,v) = ΣΣ f[m,n]·exp(−j2π(mu/M + nv/N))；f[m,n] = (1/MN) ΣΣ F(u,v)·exp(j2π(mu/M + nv/N))",
     symbols: [{ s: "M×N", m: "图像尺寸" }, { s: "f[m,n]", m: "输入图像" }, { s: "F(u,v)", m: "二维谱" }],
     meaning: "二维图像与其傅里叶谱的变换对，可分离为两次一维 DFT。",
     source: [{ type: "教材", file: "Gonzalez《数字图像处理》第四版", loc: "p178" }]
@@ -108,14 +108,14 @@ window.KB_FORMULAS = [
   },
   {
     id: "f-glpf", name: "高斯低通滤波器", chapter: "ch4",
-    expr: "H_Gauss(u,v) = e^{−D²(u,v)/(2D₀²)}",
+    expr: "H_Gauss(u,v) = exp(−D²(u,v)/(2D₀²))",
     symbols: [{ s: "D(u,v)", m: "到频域原点距离 √(u²+v²)" }, { s: "D₀", m: "截止频率" }],
     meaning: "平滑过渡、无振铃的低通滤波器。",
     source: [{ type: "教材", file: "Gonzalez《数字图像处理》第四版", loc: "p205" }]
   },
   {
     id: "f-bblpf", name: "巴特沃斯低通滤波器", chapter: "ch4",
-    expr: "H_BLPF(u,v) = 1 / [1 + (D(u,v)/D₀)^{2n}]",
+    expr: "H_BLPF(u,v) = 1 / [1 + (D(u,v)/D₀)²ⁿ]",
     symbols: [{ s: "n", m: "阶数" }, { s: "D₀", m: "截止频率" }],
     meaning: "阶数越高过渡越陡、越接近理想滤波器，振铃越明显。",
     source: [{ type: "教材", file: "Gonzalez《数字图像处理》第四版", loc: "p206" }]

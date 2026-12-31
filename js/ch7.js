@@ -126,9 +126,9 @@ window.KB_CH7 = {
         },
         {
           id: "c7-4-2", title: "孔洞填充", level: "掌握",
-          definition: "给定边界内一个种子点，用十字形 SE 反复膨胀 X_k，每次与 A^c 求交集，迭代到 X_k=X_{k−1} 为止，可填充被边界包围的孔洞。",
+          definition: "给定边界内一个种子点，用十字形 SE 反复膨胀 Xₖ，每次与 Aᶜ 求交集，迭代到 Xₖ=X(k−1) 为止，可填充被边界包围的孔洞。",
           formulas: [
-            { expr: "X_k = (X_{k−1} ⊕ B) ∩ A^c", meaning: "孔洞填充迭代式；A^c 把结果限制在背景内" }
+            { expr: "Xₖ = (X(k−1) ⊕ B) ∩ Aᶜ", meaning: "孔洞填充迭代式；Aᶜ 把结果限制在背景内" }
           ],
           relations: ["膨胀", "连通分量"],
           sources: [

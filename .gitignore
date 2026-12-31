@@ -2,6 +2,7 @@
 data/raw/
 
 # 备份与临时文件
+backup/
 *.bak
 *.tmp
 *.log

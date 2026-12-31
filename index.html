@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>数字图像处理 · 开卷考试复习系统</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%232563eb'/%3E%3Ctext x='50' y='68' font-size='52' font-family='sans-serif' fill='%23fff' text-anchor='middle'%3ED%3C/text%3E%3C/svg%3E" />
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
@@ -25,6 +26,7 @@
       <button class="nav-item" data-view="review">复习管理</button>
       <button class="nav-item" data-view="sources">资料中心</button>
       <button class="nav-item" data-view="glossary">术语表</button>
+      <button class="nav-item" data-view="focus">录音重点</button>
     </nav>
     <div class="sidebar-footer">
       <button class="theme-btn" id="theme-toggle">切换深色 / 浅色</button>
@@ -34,6 +36,7 @@
 
   <main class="content" id="content">
     <header class="topbar">
+      <button class="btn menu-btn" id="menu-btn" aria-label="打开菜单">☰</button>
       <div class="breadcrumb" id="breadcrumb">首页总览</div>
       <div class="topbar-actions">
         <button class="btn" id="export-data">导出复习数据</button>
@@ -45,6 +48,14 @@
   </main>
 
   <div class="drawer-mask" id="drawer-mask"></div>
+
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <figure class="lb-fig">
+      <img id="lightbox-img" alt="" />
+      <figcaption id="lightbox-caption"></figcaption>
+    </figure>
+    <button class="lb-close" id="lightbox-close" aria-label="关闭">×</button>
+  </div>
 
   <!-- 数据层 -->
   <script src="js/meta.js"></script>
@@ -63,6 +74,7 @@
   <script src="js/glossary.js"></script>
   <script src="js/algorithms.js"></script>
   <script src="js/transcript.js"></script>
+  <script src="js/attachments.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

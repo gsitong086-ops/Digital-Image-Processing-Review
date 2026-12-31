@@ -146,9 +146,50 @@ html[data-theme="dark"] .note-warn { background: #422c12; color: #fbbf24; }
 .drawer-mask { position: fixed; inset: 0; background: rgba(0,0,0,.35); display: none; }
 .empty { color: var(--text-2); font-size: 13px; padding: 20px 0; }
 
+/* 录音条目：老师强调 / 录音补充 */
+.tr-emphasis { border: 1px solid #f59e0b; background: #fffbeb; border-left: 4px solid #f59e0b; border-radius: 10px; padding: 10px 12px; margin: 10px 0; }
+html[data-theme="dark"] .tr-emphasis { background: #3a2a10; border-color: #f59e0b; }
+.tr-note { border: 1px solid var(--line); background: var(--panel-2); border-left: 4px solid var(--accent-2); border-radius: 10px; padding: 10px 12px; margin: 10px 0; }
+.tr-head { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-bottom: 4px; }
+.tr-tag { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; background: #f59e0b; color: #fff; }
+.tr-note .tr-tag { background: var(--accent-2); color: #fff; }
+.tr-know { font-weight: 600; font-size: 13.5px; }
+.tr-content { font-size: 13.5px; line-height: 1.75; color: var(--text); }
+.tr-pending { background: #fee2e2; color: #b91c1c; }
+.tr-item { cursor: pointer; }
+.tr-item:hover { opacity: .92; }
+
+/* 配图 */
+.point-images { display: flex; flex-wrap: wrap; gap: 12px; margin: 10px 0; }
+.point-fig { margin: 0; flex: 1 1 280px; max-width: 520px; }
+.point-fig img { width: 100%; border: 1px solid var(--line); border-radius: 10px; cursor: zoom-in; background: var(--panel-2); }
+.point-fig figcaption { font-size: 12px; color: var(--text-2); margin-top: 5px; line-height: 1.5; }
+
+/* 例题卡片 */
+.point-examples { margin: 10px 0; display: flex; flex-direction: column; gap: 10px; }
+.ex-card { border: 1px solid var(--line); border-left: 3px solid var(--ok); border-radius: 10px; padding: 10px 12px; background: var(--panel-2); }
+.ex-title { font-weight: 600; margin-bottom: 6px; }
+.ex-text, .ex-answer { font-size: 13.5px; line-height: 1.75; margin: 4px 0; }
+.ex-answer { color: var(--text); }
+
+.filter-check { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text-2); cursor: pointer; }
+.filter-check input { accent-color: var(--accent); }
+
+/* 图片放大层 */
+.lightbox { position: fixed; inset: 0; background: rgba(0,0,0,.85); display: none; align-items: center; justify-content: center; z-index: 100; padding: 24px; }
+.lightbox.show { display: flex; }
+.lb-fig { margin: 0; max-width: 92%; max-height: 92%; display: flex; flex-direction: column; align-items: center; }
+.lb-fig img { max-width: 100%; max-height: 82vh; border-radius: 10px; }
+.lb-fig figcaption { color: #eee; font-size: 13px; margin-top: 10px; text-align: center; max-width: 720px; }
+.lb-close { position: absolute; top: 16px; right: 20px; background: rgba(255,255,255,.15); border: none; color: #fff; font-size: 28px; width: 40px; height: 40px; border-radius: 50%; cursor: pointer; }
+
+/* 移动端菜单按钮（桌面隐藏） */
+.menu-btn { display: none; }
+
 @media (max-width: 900px) {
   .sidebar { position: fixed; z-index: 30; transform: translateX(-100%); transition: transform .2s; }
   .sidebar.open { transform: translateX(0); }
   .drawer-mask.show { display: block; }
   .view { padding: 16px; }
+  .menu-btn { display: inline-flex; align-items: center; justify-content: center; }
 }
