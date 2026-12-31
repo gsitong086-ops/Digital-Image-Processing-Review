@@ -15,6 +15,7 @@
   var textbook = window.KB_TEXTBOOK || [];
   var transcript = window.KB_TRANSCRIPT || { status: "pending", entries: [] };
   var attachments = window.KB_ATTACHMENTS || { pointImages: {}, chapterImages: {}, homeImages: [], pointExamples: {} };
+  var quizItems = (window.KB_QUIZ && window.KB_QUIZ.items) || [];
 
   // 大纲单元号(no)与 Gonzalez 第四版教材原章号的对应：站点第 7 单元对应教材第 9 章，第 8 单元对应教材第 10 章
   var TEXTBOOK_CH_NO = { ch1: 1, ch2: 2, ch3: 3, ch4: 4, ch5: 5, ch6: 6, ch7: 9, ch8: 10 };
@@ -51,13 +52,28 @@
   var transcriptHighlights = transcriptEntries.filter(function (e) { return e.type === "highlight"; });
 
   // ---------- 本地状态 ----------
-  var defaultState = { favorites: [], mastered: [], todo: [], notes: {}, wrong: [], recent: [], theme: "light" };
+  var defaultQuizState = { records: {}, wrong: [], stats: { total: 0, correct: 0 }, lastTime: "" };
+  var defaultState = { favorites: [], mastered: [], todo: [], notes: {}, wrong: [], recent: [], theme: "light", quiz: JSON.parse(JSON.stringify(defaultQuizState)) };
   var state = loadState();
 
+  function normalizeQuiz(q) {
+    if (!q || typeof q !== "object") q = {};
+    q.records = q.records && typeof q.records === "object" ? q.records : {};
+    q.wrong = Array.isArray(q.wrong) ? q.wrong : [];
+    q.stats = q.stats && typeof q.stats === "object" ? q.stats : { total: 0, correct: 0 };
+    q.stats.total = q.stats.total || 0;
+    q.stats.correct = q.stats.correct || 0;
+    q.lastTime = q.lastTime || "";
+    return q;
+  }
   function loadState() {
     try {
       var raw = localStorage.getItem(LS_KEY);
-      if (raw) return Object.assign({}, defaultState, JSON.parse(raw));
+      if (raw) {
+        var merged = Object.assign({}, defaultState, JSON.parse(raw));
+        merged.quiz = normalizeQuiz(merged.quiz);
+        return merged;
+      }
     } catch (e) {}
     return Object.assign({}, defaultState);
   }
@@ -108,7 +124,7 @@
   var viewTitles = {
     home: "首页总览", chapters: "章节知识库", formulas: "公式速查", algorithms: "算法专题",
     assistant: "答题助手", cheat: "考前速查", review: "复习管理", sources: "资料中心", glossary: "术语表",
-    focus: "录音重点", search: "全局搜索"
+    focus: "录音重点", search: "全局搜索", quiz: "练习题"
   };
 
   function syncHash() {
@@ -147,6 +163,7 @@
     else if (currentView === "sources") renderSources(v);
     else if (currentView === "glossary") renderGlossary(v);
     else if (currentView === "focus") renderFocus(v);
+    else if (currentView === "quiz") renderQuiz(v);
     updateStatus();
   }
 
@@ -335,6 +352,7 @@
     var a = attachments.pointAnimations && attachments.pointAnimations[p.id];
     if (!a) return "";
     var type = a.type || "conv";
+    if (type === "morph-lab") return renderMorphLab(p, a);
     var R = a.matrix ? a.matrix.length : 0, C = a.matrix ? a.matrix[0].length : 0;
     var k = a.kernel ? a.kernel.length : 3;
     var positions = [];
@@ -776,6 +794,247 @@
     });
   }
 
+  // ---------- 练习题 ----------
+  var quizFilter = "all";   // all / ch1..ch8 / wrong
+  var quizMode = "order";   // order / random
+  var quizList = [];
+  var quizIndex = 0;
+  var quizSubmitted = false;
+  var quizLastCorrect = false;
+  var quizUserAnswer = null;
+
+  var QUIZ_TYPE = { single: "单项选择", multi: "多项选择", judge: "判断题", fill: "填空题", calc: "计算题" };
+
+  function shuffle(arr) {
+    for (var i = arr.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+    }
+    return arr;
+  }
+  function normalizeQuizText(s) {
+    return String(s == null ? "" : s).replace(/\s+/g, "").replace(/[（）]/g, "(").replace(/，/g, ",").toLowerCase();
+  }
+  function gradeQuiz(q, user) {
+    if (q.type === "single") return user === q.answer;
+    if (q.type === "multi") {
+      if (!Array.isArray(user)) return false;
+      var a = q.answer.slice().sort(function (x, y) { return x - y; });
+      var b = user.slice().sort(function (x, y) { return x - y; });
+      return a.length === b.length && a.every(function (x, i) { return x === b[i]; });
+    }
+    if (q.type === "judge") return user === q.answer;
+    if (q.type === "fill") {
+      var u = normalizeQuizText(user);
+      return q.answer.some(function (a) { return normalizeQuizText(a) === u; });
+    }
+    if (q.type === "calc") {
+      var num = parseFloat(String(user == null ? "" : user).replace(/[^\d.\-]/g, ""));
+      if (isNaN(num)) return false;
+      var tol = q.tol == null ? 0.01 : q.tol;
+      return Math.abs(num - q.answer) <= tol;
+    }
+    return false;
+  }
+  function buildQuizList() {
+    var pool = quizItems.slice();
+    if (quizFilter === "wrong") pool = pool.filter(function (q) { return state.quiz.wrong.indexOf(q.id) >= 0; });
+    else if (quizFilter !== "all") pool = pool.filter(function (q) { return q.chapter === quizFilter; });
+    if (quizMode === "random") shuffle(pool);
+    quizList = pool.map(function (q) { return q.id; });
+    quizIndex = 0;
+  }
+  function currentQuiz() {
+    var id = quizList[quizIndex];
+    return quizItems.find(function (q) { return q.id === id; });
+  }
+  function recordQuiz(q, correct, userAns) {
+    var rec = state.quiz.records[q.id] || { count: 0, correct: false, ans: "", lastTime: "" };
+    rec.count = (rec.count || 0) + 1;
+    rec.correct = correct;
+    rec.ans = typeof userAns === "string" ? userAns : JSON.stringify(userAns);
+    rec.lastTime = new Date().toLocaleString();
+    state.quiz.records[q.id] = rec;
+    var wi = state.quiz.wrong.indexOf(q.id);
+    if (correct) { if (wi >= 0) state.quiz.wrong.splice(wi, 1); }
+    else if (wi < 0) state.quiz.wrong.push(q.id);
+    state.quiz.stats.total++;
+    if (correct) state.quiz.stats.correct++;
+    state.quiz.lastTime = new Date().toLocaleString();
+    saveState();
+  }
+  function updateQuizStats() {
+    var s = state.quiz;
+    var acc = s.stats.total ? Math.round(s.stats.correct / s.stats.total * 100) : 0;
+    function set(id, val) { var el = byId(id); if (el) el.textContent = val; }
+    set("quiz-stat-done", s.stats.total);
+    set("quiz-stat-acc", acc + "%");
+    set("quiz-stat-wrong", s.wrong.length);
+    var wrongOpt = document.querySelector('#quiz-filter option[value="wrong"]');
+    if (wrongOpt) wrongOpt.textContent = "只看错题本（" + s.wrong.length + "）";
+  }
+  function quizAnswerText(q) {
+    if (q.type === "single") return q.options[q.answer];
+    if (q.type === "multi") return q.answer.map(function (i) { return q.options[i]; }).join("；");
+    if (q.type === "judge") return q.answer ? "正确" : "错误";
+    if (q.type === "fill") return q.answer.join(" / ");
+    if (q.type === "calc") return String(q.answer) + (q.unit ? " " + q.unit : "");
+    return "";
+  }
+
+  function renderQuiz(v) {
+    if (!quizList.length) buildQuizList();
+    var st = state.quiz;
+    var acc = st.stats.total ? Math.round(st.stats.correct / st.stats.total * 100) : 0;
+    var filterOpts = '<option value="all">全部章节</option>' + chapters.map(function (c) {
+      return '<option value="' + c.id + '">第' + c.no + "章 " + esc(c.title) + "</option>";
+    }).join("") + '<option value="wrong">只看错题本（' + st.wrong.length + "）</option>";
+
+    v.innerHTML =
+      '<div class="grid stat-grid">' +
+      '<div class="card"><div class="stat-num" id="quiz-stat-total">' + quizItems.length + '</div><div class="stat-label">题库总数</div></div>' +
+      '<div class="card"><div class="stat-num" id="quiz-stat-done">' + st.stats.total + '</div><div class="stat-label">累计作答</div></div>' +
+      '<div class="card"><div class="stat-num" id="quiz-stat-acc">' + acc + '%</div><div class="stat-label">累计正确率</div></div>' +
+      '<div class="card"><div class="stat-num" id="quiz-stat-wrong">' + st.wrong.length + '</div><div class="stat-label">错题数量</div></div>' +
+      "</div>" +
+      '<div class="card" style="margin-top:16px"><div class="quiz-controls">' +
+      '<select id="quiz-filter">' + filterOpts + "</select>" +
+      '<select id="quiz-mode"><option value="order">顺序练习</option><option value="random">随机练习</option></select>' +
+      '<button class="btn" id="quiz-restart">重新开始</button>' +
+      '<span class="sub" id="quiz-progress"></span></div>' +
+      (st.lastTime ? '<div class="source-line">最近练习时间：' + esc(st.lastTime) + "</div>" : "") +
+      '<div id="quiz-area" style="margin-top:14px"></div></div>';
+
+    byId("quiz-filter").value = quizFilter;
+    byId("quiz-mode").value = quizMode;
+    byId("quiz-filter").onchange = function () { quizFilter = this.value; buildQuizList(); drawQuizCard(); };
+    byId("quiz-mode").onchange = function () { quizMode = this.value; buildQuizList(); drawQuizCard(); };
+    byId("quiz-restart").onclick = function () { buildQuizList(); drawQuizCard(); };
+    drawQuizCard();
+  }
+
+  function drawQuizCard() {
+    var area = byId("quiz-area");
+    var prog = byId("quiz-progress");
+    if (!area) return;
+    if (!quizList.length) {
+      prog.textContent = "暂无题目";
+      area.innerHTML = '<div class="empty">当前筛选下没有题目。' + (quizFilter === "wrong" ? "错题本为空，去其他章节练习后答错的题会自动收录到这里。" : "") + "</div>";
+      return;
+    }
+    var q = currentQuiz();
+    prog.textContent = "共 " + quizList.length + " 题 · 第 " + (quizIndex + 1) + " / " + quizList.length + " 题";
+    quizSubmitted = false; quizLastCorrect = false; quizUserAnswer = null;
+
+    var typeTag = '<span class="tag level-掌握">' + QUIZ_TYPE[q.type] + "</span>";
+    var chTag = '<span class="tag">' + esc(chapterName(q.chapter)) + "</span>";
+    var rec = state.quiz.records[q.id];
+    var hisTag = rec ? '<span class="tag">已练 ' + rec.count + " 次" + (rec.correct ? " · 曾答对" : " · 曾答错") + "</span>" : "";
+
+    var body = quizOptionBlock(q);
+    area.innerHTML =
+      '<div class="card quiz-card" data-qid="' + esc(q.id) + '">' +
+      '<div class="point-head"><div class="point-title">' + esc(q.stem) + "</div><div>" + typeTag + chTag + hisTag + "</div></div>" +
+      '<div class="quiz-body">' + body + "</div>" +
+      '<div class="quiz-actions">' +
+      '<button class="btn" id="quiz-submit">提交答案</button>' +
+      '<button class="btn" id="quiz-retry" style="display:none">重新作答</button>' +
+      '<span class="quiz-result" id="quiz-result"></span></div>' +
+      '<div class="quiz-answer" id="quiz-answer" style="display:none"></div>' +
+      '<div class="review-actions" style="margin-top:14px">' +
+      '<button class="btn" id="quiz-prev">← 上一题</button>' +
+      '<button class="btn" id="quiz-next">下一题 →</button>' +
+      "</div></div>";
+
+    bindQuizCard(q);
+  }
+
+  function quizOptionBlock(q) {
+    if (q.type === "single") {
+      return '<div class="quiz-options">' + q.options.map(function (op, i) {
+        return '<label class="quiz-option"><input type="radio" name="quiz-opt" value="' + i + '"> <span>' + esc(op) + "</span></label>";
+      }).join("") + "</div>";
+    }
+    if (q.type === "multi") {
+      return '<div class="quiz-options">' + q.options.map(function (op, i) {
+        return '<label class="quiz-option"><input type="checkbox" name="quiz-opt" value="' + i + '"> <span>' + esc(op) + "</span></label>";
+      }).join("") + "</div>";
+    }
+    if (q.type === "judge") {
+      return '<div class="quiz-options quiz-judge">' +
+        '<label class="quiz-option"><input type="radio" name="quiz-opt" value="true"> <span>正确</span></label>' +
+        '<label class="quiz-option"><input type="radio" name="quiz-opt" value="false"> <span>错误</span></label></div>';
+    }
+    if (q.type === "fill") {
+      return '<div class="quiz-input-row"><input type="text" id="quiz-text" placeholder="请输入答案" autocomplete="off"></div>';
+    }
+    // calc
+    return '<div class="quiz-input-row"><input type="text" id="quiz-text" placeholder="请输入计算结果（数值）" autocomplete="off">' +
+      (q.unit ? '<span class="sub" style="align-self:center">' + esc(q.unit) + "</span>" : "") + "</div>";
+  }
+
+  function readQuizAnswer(q) {
+    if (q.type === "single") {
+      var r = document.querySelector('input[name="quiz-opt"]:checked');
+      return r ? parseInt(r.value, 10) : null;
+    }
+    if (q.type === "multi") {
+      return Array.prototype.map.call(document.querySelectorAll('input[name="quiz-opt"]:checked'), function (el) { return parseInt(el.value, 10); });
+    }
+    if (q.type === "judge") {
+      var j = document.querySelector('input[name="quiz-opt"]:checked');
+      return j ? j.value === "true" : null;
+    }
+    var t = byId("quiz-text");
+    return t ? t.value.trim() : "";
+  }
+
+  function bindQuizCard(q) {
+    var area = byId("quiz-area");
+    var submitBtn = byId("quiz-submit");
+    var retryBtn = byId("quiz-retry");
+
+    function lockOptions(lock) {
+      area.querySelectorAll('input[name="quiz-opt"]').forEach(function (el) { el.disabled = lock; });
+      var t = byId("quiz-text"); if (t) t.disabled = lock;
+    }
+
+    submitBtn.onclick = function () {
+      var user = readQuizAnswer(q);
+      var empty = (q.type === "multi" ? !Array.isArray(user) || !user.length : user === null || user === "");
+      if (empty) { byId("quiz-result").textContent = "请先选择或填写答案。"; return; }
+      quizUserAnswer = user;
+      quizLastCorrect = gradeQuiz(q, user);
+      quizSubmitted = true;
+      recordQuiz(q, quizLastCorrect, user);
+      updateQuizStats();
+      lockOptions(true);
+      submitBtn.style.display = "none";
+      retryBtn.style.display = "";
+      var res = byId("quiz-result");
+      res.className = "quiz-result " + (quizLastCorrect ? "quiz-ok" : "quiz-bad");
+      res.textContent = quizLastCorrect ? "✓ 回答正确" : "✗ 回答错误";
+      var ans = byId("quiz-answer");
+      ans.style.display = "";
+      ans.innerHTML = '<div class="ex-answer"><b>正确答案：</b>' + esc(quizAnswerText(q)) + "</div>" +
+        '<div class="ex-approach"><b>解析：</b>' + esc(q.analysis) + "</div>" +
+        '<div class="source-line">来源：' + esc(q.source || "自编练习题") + "</div>";
+    };
+    retryBtn.onclick = function () {
+      quizSubmitted = false;
+      area.querySelectorAll('input[name="quiz-opt"]').forEach(function (el) { el.checked = false; });
+      var rt = byId("quiz-text"); if (rt) rt.value = "";
+      lockOptions(false);
+      submitBtn.style.display = "";
+      retryBtn.style.display = "none";
+      byId("quiz-result").textContent = "";
+      byId("quiz-answer").style.display = "none";
+      if (rt) rt.focus();
+    };
+    byId("quiz-prev").onclick = function () { if (quizIndex > 0) { quizIndex--; drawQuizCard(); } };
+    byId("quiz-next").onclick = function () { if (quizIndex < quizList.length - 1) { quizIndex++; drawQuizCard(); } };
+  }
+
   // ---------- 搜索 ----------
   function globalSearch(q) {
     var tokens = tokenize(q);
@@ -857,8 +1116,128 @@
   }
 
   // ---------- 事件绑定 ----------
+  // ---------- 形态学交互实验台（morph-lab，真实运算驱动） ----------
+  var ML_SE = {
+    square: [[-1, -1], [-1, 0], [-1, 1], [0, -1], [0, 0], [0, 1], [1, -1], [1, 0], [1, 1]],
+    cross: [[-1, 0], [0, -1], [0, 0], [0, 1], [1, 0]]
+  };
+  var ML_OP_LABEL = {
+    erode: "腐蚀：结构元完全落入前景则保留原点",
+    dilate: "膨胀：反射后的结构元与前景相交即保留原点",
+    open: "开运算：第一步腐蚀 → 第二步膨胀（去除小突出）",
+    close: "闭运算：第一步膨胀 → 第二步腐蚀（弥合缺口孔洞）"
+  };
+  function mlErode(A, cells) {
+    var R = A.length, C = A[0].length;
+    var res = A.map(function (row) { return row.map(function () { return 0; }); });
+    for (var r = 0; r < R; r++) for (var c = 0; c < C; c++) {
+      var ok = true;
+      for (var k = 0; k < cells.length; k++) {
+        var rr = r + cells[k][0], cc = c + cells[k][1];
+        if (rr < 0 || rr >= R || cc < 0 || cc >= C || A[rr][cc] !== 1) { ok = false; break; }
+      }
+      res[r][c] = ok ? 1 : 0;
+    }
+    return res;
+  }
+  function mlDilate(A, cells) {
+    var R = A.length, C = A[0].length;
+    var res = A.map(function (row) { return row.map(function () { return 0; }); });
+    for (var r = 0; r < R; r++) for (var c = 0; c < C; c++) {
+      if (A[r][c] !== 1) continue;
+      cells.forEach(function (o) {
+        var rr = r + o[0], cc = c + o[1];
+        if (rr >= 0 && rr < R && cc >= 0 && cc < C) res[rr][cc] = 1;
+      });
+    }
+    return res;
+  }
+  function mlApply(A, cells, op) {
+    if (op === "erode") return mlErode(A, cells);
+    if (op === "dilate") return mlDilate(A, cells);
+    if (op === "open") return mlDilate(mlErode(A, cells), cells);
+    return mlErode(mlDilate(A, cells), cells);
+  }
+  function renderMorphLab(p, a) {
+    var R = a.matrix.length, C = a.matrix[0].length;
+    return '<div class="anim morph-lab" data-anim="' + p.id + '" data-type="morph-lab" data-matrix=\'' + esc(JSON.stringify(a.matrix)) + "'>" +
+      '<div class="anim-head"><span class="anim-title">' + esc(a.title) + '</span><span class="anim-note">' + esc(a.note) + "</span></div>" +
+      '<div class="ml-controls">' +
+      '<select class="ml-op"><option value="erode">腐蚀</option><option value="dilate">膨胀</option><option value="open">开运算</option><option value="close">闭运算</option></select>' +
+      '<select class="ml-se"><option value="square">方形 3×3</option><option value="cross">十字形</option></select>' +
+      '<span class="ml-stage-label anim-stage-label"></span></div>' +
+      '<div class="anim-stage ml-stage">' +
+      '<div class="ml-panel"><div class="anim-stage-label">原图</div><div class="anim-grid ml-grid" data-cols="' + C + '"></div></div>' +
+      '<div class="ml-panel"><div class="anim-stage-label">运算结果</div><div class="anim-grid ml-grid" data-cols="' + C + '"></div></div>' +
+      "</div>" +
+      '<div class="anim-controls"><button class="btn" data-ml-prev>上一步</button><button class="btn" data-ml-play>▶ 播放</button><button class="btn" data-ml-next>下一步</button><button class="btn" data-ml-reset>复位</button><span class="anim-step"></span></div>' +
+      '<div class="ml-legend"><span><i style="background:var(--accent)"></i>共有前景</span><span><i style="background:var(--ok)"></i>新增像素</span><span><i style="background:var(--bad)"></i>去除像素</span></div>' +
+      '<div class="anim-caption">' + esc(a.caption) + "</div></div>";
+  }
+  function bindMorphLab(anim) {
+    var A = JSON.parse(anim.dataset.matrix);
+    var R = A.length, C = A[0].length, N = R * C;
+    var op = "erode", se = "square", idx = 0, timer = null;
+    var opSel = anim.querySelector(".ml-op"), seSel = anim.querySelector(".ml-se");
+    var grids = anim.querySelectorAll(".ml-grid");
+    var origGrid = grids[0], resGrid = grids[1];
+    var stepEl = anim.querySelector(".anim-step"), stageLab = anim.querySelector(".ml-stage-label");
+    var playBtn = anim.querySelector("[data-ml-play]");
+
+    function cell(r, c, v, cls) {
+      var d = document.createElement("div");
+      d.className = "anim-cell ml-cell " + (cls || "");
+      d.dataset.r = r; d.dataset.c = c;
+      d.textContent = v === 1 ? "1" : "";
+      return d;
+    }
+    // 原图网格静态搭建
+    origGrid.innerHTML = "";
+    for (var r0 = 0; r0 < R; r0++) for (var c0 = 0; c0 < C; c0++) {
+      origGrid.appendChild(cell(r0, c0, A[r0][c0], A[r0][c0] === 1 ? "ml-orig-on" : ""));
+    }
+    resGrid.innerHTML = "";
+    for (var r1 = 0; r1 < R; r1++) for (var c1 = 0; c1 < C; c1++) resGrid.appendChild(cell(r1, c1, 0));
+
+    function stop() { if (timer) { clearInterval(timer); timer = null; playBtn.textContent = "▶ 播放"; } }
+    function paint() {
+      var res = mlApply(A, ML_SE[se], op);
+      var cells = resGrid.querySelectorAll(".ml-cell");
+      for (var k = 0; k < N; k++) {
+        var r = Math.floor(k / C), c = k % C, el = cells[k];
+        el.className = "anim-cell ml-cell";
+        if (k >= idx) { el.classList.add("ml-pending"); el.textContent = ""; continue; }
+        var av = A[r][c], rv = res[r][c];
+        el.textContent = rv === 1 ? "1" : "";
+        if (rv === 1 && av === 1) el.classList.add("ml-keep");
+        else if (rv === 1 && av === 0) el.classList.add("ml-add");
+        else if (rv === 0 && av === 1) el.classList.add("ml-remove");
+        else el.classList.add("ml-pending");
+      }
+      stepEl.textContent = "步骤 " + idx + " / " + N;
+      stageLab.textContent = ML_OP_LABEL[op];
+    }
+    opSel.onchange = function () { stop(); op = opSel.value; idx = 0; paint(); };
+    seSel.onchange = function () { stop(); se = seSel.value; idx = 0; paint(); };
+    anim.querySelector("[data-ml-prev]").onclick = function () { stop(); idx = Math.max(0, idx - 1); paint(); };
+    anim.querySelector("[data-ml-next]").onclick = function () { stop(); idx = Math.min(N, idx + 1); paint(); };
+    anim.querySelector("[data-ml-reset]").onclick = function () { stop(); idx = 0; paint(); };
+    playBtn.onclick = function () {
+      if (timer) { stop(); return; }
+      if (idx >= N) idx = 0;
+      playBtn.textContent = "⏸ 暂停";
+      timer = setInterval(function () {
+        idx++;
+        if (idx >= N) { paint(N); stop(); return; }
+        paint();
+      }, 600);
+    };
+    paint();
+  }
+
   function bindAnimations(root) {
     root.querySelectorAll(".anim").forEach(function (anim) {
+      if (anim.dataset.type === "morph-lab") { bindMorphLab(anim); return; }
       var st = JSON.parse(anim.dataset.state);
       var total = st.type === "hist-eq" ? st.hist.length : st.type === "levels" ? st.levels.length : st.type === "dilate" ? st.dilateSteps.length : st.positions.length;
       var stepEl = anim.querySelector(".anim-step");
@@ -1034,7 +1413,7 @@
     var f = e.target.files[0]; if (!f) return;
     var reader = new FileReader();
     reader.onload = function () {
-      try { state = Object.assign({}, defaultState, JSON.parse(reader.result)); saveState(); render(); alert("复习数据已导入。"); }
+      try { state = Object.assign({}, defaultState, JSON.parse(reader.result)); state.quiz = normalizeQuiz(state.quiz); saveState(); render(); alert("复习数据已导入。"); }
       catch (err) { alert("导入失败：文件格式不正确。"); }
     };
     reader.readAsText(f);
