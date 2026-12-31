@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 200" font-family="'Microsoft YaHei','PingFang SC',system-ui,sans-serif">
+  <rect x="0" y="0" width="420" height="200" fill="#f7f9fd"/>
+  <!-- 4-邻域 -->
+  <g>
+    <text x="70" y="30" text-anchor="middle" font-size="13" font-weight="700" fill="#1c2433">4-邻域 N₄(p)</text>
+    <g stroke="#b9c4d6" stroke-width="1">
+      <rect x="30" y="46" width="28" height="28"/><rect x="58" y="46" width="28" height="28"/><rect x="86" y="46" width="28" height="28"/>
+      <rect x="30" y="74" width="28" height="28"/><rect x="58" y="74" width="28" height="28"/><rect x="86" y="74" width="28" height="28"/>
+      <rect x="30" y="102" width="28" height="28"/><rect x="58" y="102" width="28" height="28"/><rect x="86" y="102" width="28" height="28"/>
+    </g>
+    <rect x="58" y="74" width="28" height="28" fill="#2563eb"/>
+    <rect x="58" y="46" width="28" height="28" fill="#bcd2fb"/>
+    <rect x="30" y="74" width="28" height="28" fill="#bcd2fb"/>
+    <rect x="86" y="74" width="28" height="28" fill="#bcd2fb"/>
+    <rect x="58" y="102" width="28" height="28" fill="#bcd2fb"/>
+    <text x="72" y="93" text-anchor="middle" font-size="12" fill="#fff" font-weight="700">p</text>
+  </g>
+  <!-- 对角邻域 ND -->
+  <g>
+    <text x="210" y="30" text-anchor="middle" font-size="13" font-weight="700" fill="#1c2433">对角邻域 N_D(p)</text>
+    <g stroke="#b9c4d6" stroke-width="1">
+      <rect x="170" y="46" width="28" height="28"/><rect x="198" y="46" width="28" height="28"/><rect x="226" y="46" width="28" height="28"/>
+      <rect x="170" y="74" width="28" height="28"/><rect x="198" y="74" width="28" height="28"/><rect x="226" y="74" width="28" height="28"/>
+      <rect x="170" y="102" width="28" height="28"/><rect x="198" y="102" width="28" height="28"/><rect x="226" y="102" width="28" height="28"/>
+    </g>
+    <rect x="198" y="74" width="28" height="28" fill="#2563eb"/>
+    <rect x="170" y="46" width="28" height="28" fill="#f7c9a6"/>
+    <rect x="226" y="46" width="28" height="28" fill="#f7c9a6"/>
+    <rect x="170" y="102" width="28" height="28" fill="#f7c9a6"/>
+    <rect x="226" y="102" width="28" height="28" fill="#f7c9a6"/>
+    <text x="212" y="93" text-anchor="middle" font-size="12" fill="#fff" font-weight="700">p</text>
+  </g>
+  <!-- 8-邻域 -->
+  <g>
+    <text x="350" y="30" text-anchor="middle" font-size="13" font-weight="700" fill="#1c2433">8-邻域 N₈(p)</text>
+    <g stroke="#b9c4d6" stroke-width="1">
+      <rect x="310" y="46" width="28" height="28"/><rect x="338" y="46" width="28" height="28"/><rect x="366" y="46" width="28" height="28"/>
+      <rect x="310" y="74" width="28" height="28"/><rect x="338" y="74" width="28" height="28"/><rect x="366" y="74" width="28" height="28"/>
+      <rect x="310" y="102" width="28" height="28"/><rect x="338" y="102" width="28" height="28"/><rect x="366" y="102" width="28" height="28"/>
+    </g>
+    <rect x="338" y="74" width="28" height="28" fill="#2563eb"/>
+    <rect x="338" y="46" width="28" height="28" fill="#bcd2fb"/>
+    <rect x="310" y="74" width="28" height="28" fill="#bcd2fb"/>
+    <rect x="366" y="74" width="28" height="28" fill="#bcd2fb"/>
+    <rect x="338" y="102" width="28" height="28" fill="#bcd2fb"/>
+    <rect x="310" y="46" width="28" height="28" fill="#f7c9a6"/>
+    <rect x="366" y="46" width="28" height="28" fill="#f7c9a6"/>
+    <rect x="310" y="102" width="28" height="28" fill="#f7c9a6"/>
+    <rect x="366" y="102" width="28" height="28" fill="#f7c9a6"/>
+    <text x="352" y="93" text-anchor="middle" font-size="12" fill="#fff" font-weight="700">p</text>
+  </g>
+  <text x="210" y="168" text-anchor="middle" font-size="12" fill="#566178">蓝：水平/垂直相邻　橙：对角相邻　深蓝：中心像素 p</text>
+</svg>

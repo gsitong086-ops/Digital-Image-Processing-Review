@@ -163,19 +163,44 @@
     var highFreq = ["c3-1-4", "c3-2-2", "c3-3-4", "c4-2-4", "c4-4-1", "c5-3-3", "c7-2-1", "c7-2-2"]
       .map(function (id) { return pointById[id]; }).filter(Boolean);
 
+    var hero = (attachments.homeImages || [])[0];
+    var heroHtml = hero ? renderHero(hero) : "";
+
+    var chCounts = chapters.map(function (c) {
+      var n = points.filter(function (p) { return p.chapterId === c.id; }).length;
+      return { ch: c, n: n };
+    });
+    var chapterGrid = '<div class="chapter-grid">' + chCounts.map(function (x) {
+      return '<div class="chapter-card" data-chapter="' + x.ch.id + '">' +
+        '<div class="ch-no">第 ' + x.ch.no + ' 章</div>' +
+        '<div class="ch-name">' + esc(x.ch.title) + "</div>" +
+        '<div class="ch-meta">' + x.n + " 个知识点</div></div>";
+    }).join("") + "</div>";
+
+    var keyFormulaIds = ["f-invert", "f-log", "f-power", "f-heq", "f-lap", "f-dft2", "f-conv", "f-wiener", "f-erode", "f-dilate"];
+    var keyFormulas = formulas.filter(function (f) { return keyFormulaIds.indexOf(f.id) >= 0; });
+    var formulaChips = keyFormulas.map(function (f) { return '<span class="chip" data-formula="' + esc(f.id) + '">' + esc(f.name) + "</span>"; }).join("");
+    var algoChips = algorithms.map(function (a) { return '<span class="chip" data-algo="' + esc(a.id) + '">' + esc(a.name) + "</span>"; }).join("");
+
     v.innerHTML =
-      '<div class="grid cols-3">' +
+      heroHtml +
+      '<div class="grid stat-grid" style="margin-top:16px">' +
       statCard("章节总数", chapters.length) + statCard("知识点总数", points.length) + statCard("公式总数", formulas.length) +
-      statCard("作业题数量", homework.length) + statCard("已掌握", mastered) + statCard("待复习", todo) +
+      statCard("算法专题", algorithms.length) + statCard("已掌握", mastered) + statCard("待复习", todo) +
       "</div>" +
+      '<div class="card" style="margin-top:16px"><h3>八章知识体系</h3></div>' +
+      chapterGrid +
       '<div class="grid cols-2" style="margin-top:16px">' +
       '<div class="card"><h3>最近查看</h3>' +
       (recentItems.length ? recentItems.map(pointMini).join("") : '<div class="empty">暂无记录，点击知识点后会出现在这里。</div>') +
       "</div>" +
       '<div class="card"><h3>高频知识点入口</h3>' +
-      highFreq.map(pointMini).join("") + "</div>" +
+      (highFreq.length ? highFreq.map(pointMini).join("") : '<div class="empty">暂无。</div>') + "</div>" +
       "</div>" +
-      renderImageList(attachments.homeImages) +
+      '<div class="grid cols-2" style="margin-top:16px">' +
+      '<div class="card"><h3>核心公式入口</h3><div>' + formulaChips + "</div></div>" +
+      '<div class="card"><h3>算法专题入口</h3><div>' + algoChips + "</div></div>" +
+      "</div>" +
       '<div class="card" style="margin-top:16px"><h3>课程与考试说明</h3>' +
       '<div class="sub">' + esc(window.KB_META.name) + " · " + esc(window.KB_META.code) + "</div>" +
       '<div class="sub" style="margin-top:8px">' + esc(window.KB_META.scope) + "</div>" +
@@ -185,14 +210,34 @@
       transcriptMeta.map(transcriptBlock).join("") +
       "</div>";
 
-    bindPointClicks(v);
+    bindHomeLinks(v);
+  }
+  function renderHero(im) {
+    var inner = renderImageInner(im);
+    var zoom = im.src ? ' data-zoom="' + esc(im.src) + '"' : "";
+    return '<figure class="hero-fig"' + zoom + '><div class="hero-wrap">' + inner + "</div>" +
+      (im.caption ? "<figcaption>" + esc(im.caption) + "</figcaption>" : "") + "</figure>";
   }
   function statCard(label, num) {
-    return '<div class="card"><div class="sub">' + esc(label) + '</div><div class="stat-num">' + num + "</div></div>";
+    return '<div class="card"><div class="stat-num">' + num + '</div><div class="stat-label">' + esc(label) + "</div></div>";
   }
   function pointMini(p) {
     return '<div class="sub" style="margin:6px 0;cursor:pointer" data-point="' + p.id + '">' +
       '<span class="tag">' + esc(p.chapterTitle) + "</span>" + esc(p.title) + "</div>";
+  }
+  function bindHomeLinks(root) {
+    root.querySelectorAll("[data-chapter]").forEach(function (el) {
+      el.onclick = function () { selectedChapter = el.dataset.chapter; switchView("chapters"); };
+    });
+    root.querySelectorAll("[data-formula]").forEach(function (el) {
+      el.onclick = function () { switchView("formulas"); scrollToId(el.dataset.formula); };
+    });
+    root.querySelectorAll("[data-algo]").forEach(function (el) {
+      el.onclick = function () { switchView("algorithms"); scrollToId(el.dataset.algo); };
+    });
+  }
+  function scrollToId(id) {
+    setTimeout(function () { var el = document.getElementById(CSS.escape(id)); if (el) el.scrollIntoView({ behavior: "smooth", block: "center" }); }, 80);
   }
 
   // ---------- 章节知识库 ----------
@@ -221,7 +266,7 @@
       '<div class="sub">教学目标：' + esc(ch.objective) + "</div>" + renderChapterImages(ch.id) + sections + "</div>";
 
     v.querySelectorAll("[data-ch]").forEach(function (b) {
-      b.onclick = function () { selectedChapter = b.dataset.ch; renderChapters(v); };
+      b.onclick = function () { selectedChapter = b.dataset.ch; switchView("chapters"); };
     });
     var em = byId("em-filter");
     if (em) em.onchange = function () { onlyEmphasis = em.checked; renderChapters(v); };
@@ -247,8 +292,20 @@
   function renderImageList(imgs) {
     if (!imgs || !imgs.length) return "";
     return '<div class="point-images">' + imgs.map(function (im) {
-      return '<figure class="point-fig"><img src="' + esc(im.src) + '" alt="' + esc(im.caption) + '" data-zoom="' + esc(im.src) + '" /><figcaption>' + esc(im.caption) + "</figcaption></figure>";
+      var inner = renderImageInner(im);
+      var src = im.src ? esc(im.src) : "";
+      var zoom = im.type === "svg" ? "" : ' data-zoom="' + src + '"';
+      return '<figure class="point-fig"' + zoom + '><div class="fig-img-wrap">' + inner + "</div>" +
+        (im.caption ? "<figcaption>" + esc(im.caption) + "</figcaption>" : "") +
+        (im.src ? '<div class="fig-src">来源：' + esc(im.src) + "</div>" : "") + "</figure>";
     }).join("") + "</div>";
+  }
+  // 图片内容：普通图片用 <img>；type=svg 时内联矢量 SVG（矢量清晰、可随主题缩放）
+  function renderImageInner(im) {
+    if (im.type === "svg") {
+      return im.svg || "";
+    }
+    return '<img src="' + esc(im.src) + '" alt="' + esc(im.caption) + '" />';
   }
   function renderPointImages(p) {
     return renderImageList((attachments.pointImages && attachments.pointImages[p.id]) || []);
@@ -276,12 +333,12 @@
     else if (state.todo.indexOf(p.id) >= 0) stateTag = '<span class="tag" style="background:#fef3c7;color:#b45309">待复习</span>';
     if (state.favorites.indexOf(p.id) >= 0) stateTag += '<span class="tag" style="background:#ede9fe;color:#6d28d9">★ 收藏</span>';
 
-    var def = p.definition ? "<div class='point-body'><b>定义：</b>" + esc(p.definition) + "</div>" : "";
-    var bullets = p.bullets && p.bullets.length ? "<ul>" + p.bullets.map(function (b) { return "<li>" + esc(b) + "</li>"; }).join("") + "</ul>" : "";
+    var def = p.definition ? '<div class="def"><b>定义：</b>' + esc(p.definition) + "</div>" : "";
+    var bullets = p.bullets && p.bullets.length ? '<div class="point-bullets"><ul>' + p.bullets.map(function (b) { return "<li>" + esc(b) + "</li>"; }).join("") + "</ul></div>" : "";
     var formulas = (p.formulas || []).map(function (f) {
       return '<div class="formula-line">' + mathBlock(f.latex, f.expr, false) + (f.meaning ? "<br><span class='sub'>" + esc(f.meaning) + "</span>" : "") + "</div>";
     }).join("");
-    var pitfalls = p.pitfalls && p.pitfalls.length ? "<div class='point-body'><b>易错点：</b><ul>" + p.pitfalls.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul></div>" : "";
+    var pitfalls = p.pitfalls && p.pitfalls.length ? '<div class="pitfall"><div class="block-label">易错点</div><ul>' + p.pitfalls.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul></div>" : "";
     var relations = p.relations && p.relations.length ? "<div class='source-line'>相关：" + p.relations.map(function (r) { return '<span class="rel-chip" data-term="' + esc(r) + '">' + esc(r) + "</span>"; }).join("、") + "</div>" : "";
     var sources = p.sources && p.sources.length ? "<div class='source-line'>来源：" + p.sources.map(function (s) { return esc(s.type) + " · " + esc(s.file) + " " + esc(s.loc || ""); }).join("；") + "</div>" : "";
     var note = state.notes[p.id] ? "<div class='source-line'>笔记：" + esc(state.notes[p.id]) + "</div>" : "";
@@ -306,21 +363,31 @@
   function renderFormulas(v) {
     v.innerHTML = '<div class="filter-row"><select id="f-filter"><option value="">全部章节</option>' +
       chapters.map(function (c) { return "<option value='" + c.id + "'>第" + c.no + "章 " + esc(c.title) + "</option>"; }).join("") +
-      "</select></div><div class='grid cols-2' id='f-list'></div>";
+      "</select><span class='sub'>共 " + formulas.length + " 条公式，按章节分组；点击章节标签可跳到对应章节。</span></div><div id='f-list'></div>";
     var list = byId("f-list");
     function draw() {
       var ch = byId("f-filter").value;
-      var items = formulas.filter(function (f) { return !ch || f.chapter === ch; });
-      list.innerHTML = items.map(function (f) {
-        var syms = f.symbols && f.symbols.length ? "<div>" + f.symbols.map(function (s) {
-          return '<div class="symbol-row"><b>' + esc(s.s) + "</b>：" + esc(s.m) + "</div>";
-        }).join("") + "</div>" : "";
-        var cond = f.condition ? '<div class="source-line">适用条件：' + esc(f.condition) + "</div>" : "";
-        var src = f.source && f.source.length ? '<div class="source-line">来源：' + f.source.map(function (s) { return esc(s.type) + " " + esc(s.loc || ""); }).join("；") + "</div>" : "";
-        return '<div class="card formula-card" id="' + esc(f.id) + '"><h3>' + esc(f.name) + ' <span class="tag">' + esc(chapterName(f.chapter)) + "</span></h3>" +
-          mathBlock(f.latex, f.expr, true) + syms +
-          '<div class="sub">' + esc(f.meaning) + "</div>" + cond + src + "</div>";
+      var groups = chapters.filter(function (c) { return !ch || c.id === ch; }).map(function (c) {
+        var items = formulas.filter(function (f) { return f.chapter === c.id; });
+        return { c: c, items: items };
+      }).filter(function (g) { return g.items.length; });
+      list.innerHTML = groups.map(function (g) {
+        var cards = g.items.map(function (f) {
+          var syms = f.symbols && f.symbols.length ? "<div>" + f.symbols.map(function (s) {
+            return '<div class="symbol-row"><b>' + esc(s.s) + "</b>：" + esc(s.m) + "</div>";
+          }).join("") + "</div>" : "";
+          var cond = f.condition ? '<div class="source-line">适用条件：' + esc(f.condition) + "</div>" : "";
+          var src = f.source && f.source.length ? '<div class="source-line">来源：' + f.source.map(function (s) { return esc(s.type) + " " + esc(s.loc || ""); }).join("；") + "</div>" : "";
+          return '<div class="card formula-card" id="' + esc(f.id) + '">' +
+            '<h3>' + esc(f.name) + ' <span class="tag" data-fchapter="' + esc(f.chapter) + '" style="cursor:pointer">' + esc(chapterName(f.chapter)) + "</span></h3>" +
+            '<div class="expr-wrap">' + mathBlock(f.latex, f.expr, true) + "</div>" + syms +
+            '<div class="sub">' + esc(f.meaning) + "</div>" + cond + src + "</div>";
+        }).join("");
+        return '<div class="section-block"><h3>第' + g.c.no + "章 " + esc(g.c.title) + "</h3><div class='grid cols-2'>" + cards + "</div></div>";
       }).join("") || '<div class="empty">该章节暂无公式。</div>';
+      list.querySelectorAll("[data-fchapter]").forEach(function (el) {
+        el.onclick = function () { selectedChapter = el.dataset.fchapter; switchView("chapters"); };
+      });
       renderMath(list);
     }
     byId("f-filter").onchange = draw;
@@ -330,15 +397,25 @@
   // ---------- 算法专题 ----------
   function renderAlgorithms(v) {
     v.innerHTML = '<div class="grid cols-2">' + algorithms.map(function (a) {
-      var steps = a.steps.map(function (s, i) { return "<li>" + esc(s) + "</li>"; }).join("");
-      var pros = a.pros ? "<div class='symbol-row'><b>优点：</b>" + esc(a.pros) + "</div>" : "";
-      var cons = a.cons ? "<div class='symbol-row'><b>局限：</b>" + esc(a.cons) + "</div>" : "";
-      return '<div class="card algo-card" id="' + esc(a.id) + '"><h3>' + esc(a.name) + ' <span class="tag">' + esc(chapterName(a.chapter)) + "</span></h3>" +
+      var steps = a.steps.map(function (s) { return "<li>" + esc(s) + "</li>"; }).join("");
+      var fml = (a.formulas || []).map(function (f) {
+        var latex = typeof f === "object" ? f.latex : "";
+        var expr = typeof f === "object" ? f.expr : f;
+        return '<div class="algo-formula">' + mathBlock(latex, expr, false) + "</div>";
+      }).join("");
+      var pros = a.pros ? "<div class='symbol-row algo-pros'><b>优点：</b>" + esc(a.pros) + "</div>" : "";
+      var cons = a.cons ? "<div class='symbol-row algo-cons'><b>局限：</b>" + esc(a.cons) + "</div>" : "";
+      var rel = a.related && a.related.length ? '<div class="source-line">相关：' + a.related.map(function (r) { return '<span class="rel-chip" data-term="' + esc(r) + '">' + esc(r) + "</span>"; }).join("、") + "</div>" : "";
+      return '<div class="card algo-card" id="' + esc(a.id) + '">' +
+        '<h3>' + esc(a.name) + ' <span class="tag">' + esc(chapterName(a.chapter)) + "</span></h3>" +
         '<div class="sub">' + esc(a.principle) + "</div>" +
         '<div class="algo-meta"><span class="tag">输入/输出：' + esc(a.io) + "</span><span class='tag'>题型：" + esc(a.examType) + "</span></div>" +
+        fml +
         "<ol class='algo-step'>" + steps + "</ol>" + pros + cons +
-        '<div class="source-line">应用：' + esc(a.app) + "　相关：" + esc(a.related.join("、")) + "</div></div>";
+        '<div class="symbol-row"><b>应用：</b>' + esc(a.app) + "</div>" + rel + "</div>";
     }).join("") + "</div>";
+    bindPointClicks(v);
+    renderMath(v);
   }
 
   // ---------- 答题助手 ----------
@@ -744,7 +821,7 @@
   }
   document.addEventListener("click", function (e) {
     var z = e.target.closest("[data-zoom]");
-    if (z) { openLightbox(z.dataset.zoom, z.alt); }
+    if (z) { openLightbox(z.dataset.zoom, (z.querySelector("figcaption") || {}).textContent || z.alt || ""); }
   });
   byId("lightbox-close").onclick = closeLightbox;
   lightbox.addEventListener("click", function (e) { if (e.target === lightbox) closeLightbox(); });
@@ -779,7 +856,6 @@
  if (viewTitles[v]) switchView(v);
   });
   var initView = (location.hash || "").replace(/^#\//, "");
-  if (viewTitles[initView]) currentView = initView;
-
-  render();
+  if (viewTitles[initView]) switchView(initView);
+  else render();
 })();

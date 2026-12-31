@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 210" font-family="'Microsoft YaHei','PingFang SC',system-ui,sans-serif">
+  <rect x="0" y="0" width="420" height="210" fill="#f7f9fd"/>
+  <!-- 原始直方图 -->
+  <text x="105" y="28" text-anchor="middle" font-size="13" font-weight="700" fill="#1c2433">均衡化前：分布偏斜</text>
+  <line x1="30" y1="160" x2="180" y2="160" stroke="#8895a8"/>
+  <line x1="30" y1="50" x2="30" y2="160" stroke="#8895a8"/>
+  <g fill="#2563eb">
+    <rect x="36" y="70" width="12" height="90"/><rect x="52" y="84" width="12" height="76"/><rect x="68" y="100" width="12" height="60"/>
+    <rect x="84" y="116" width="12" height="44"/><rect x="100" y="128" width="12" height="32"/><rect x="116" y="138" width="12" height="22"/>
+    <rect x="132" y="146" width="12" height="14"/><rect x="148" y="152" width="12" height="8"/><rect x="164" y="155" width="12" height="5"/>
+  </g>
+  <text x="105" y="182" text-anchor="middle" font-size="11" fill="#566178">灰度级</text>
+  <!-- 均衡后 -->
+  <text x="315" y="28" text-anchor="middle" font-size="13" font-weight="700" fill="#1c2433">均衡化后：近似均匀</text>
+  <line x1="240" y1="160" x2="390" y2="160" stroke="#8895a8"/>
+  <line x1="240" y1="50" x2="240" y2="160" stroke="#8895a8"/>
+  <g fill="#2f9e44">
+    <rect x="246" y="96" width="12" height="64"/><rect x="262" y="96" width="12" height="64"/><rect x="278" y="96" width="12" height="64"/>
+    <rect x="294" y="96" width="12" height="64"/><rect x="310" y="96" width="12" height="64"/><rect x="326" y="96" width="12" height="64"/>
+    <rect x="342" y="96" width="12" height="64"/><rect x="358" y="96" width="12" height="64"/><rect x="374" y="96" width="12" height="64"/>
+  </g>
+  <text x="315" y="182" text-anchor="middle" font-size="11" fill="#566178">灰度级</text>
+  <text x="210" y="202" text-anchor="middle" font-size="12" fill="#566178">累积分布函数把原分布拉伸展开为近似均匀分布（离散化后不会完全平坦）</text>
+</svg>

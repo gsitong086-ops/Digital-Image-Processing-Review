@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" font-family="'Microsoft YaHei','PingFang SC',system-ui,sans-serif">
+  <rect x="0" y="0" width="960" height="560" fill="#f7f9fd"/>
+  <text x="480" y="38" text-anchor="middle" font-size="22" font-weight="700" fill="#1c2433">数字图像处理 · 知识体系总览</text>
+
+  <!-- 处理流程主线 -->
+  <g font-size="13" fill="#1c2433">
+    <rect x="28" y="66" width="132" height="42" rx="10" fill="#e8effd" stroke="#2563eb"/>
+    <text x="94" y="92" text-anchor="middle">图像采集</text>
+    <text x="176" y="92" text-anchor="middle" fill="#2563eb">→</text>
+    <rect x="192" y="66" width="132" height="42" rx="10" fill="#e8effd" stroke="#2563eb"/>
+    <text x="258" y="92" text-anchor="middle">预处理 / 增强</text>
+    <text x="340" y="92" text-anchor="middle" fill="#2563eb">→</text>
+    <rect x="356" y="66" width="132" height="42" rx="10" fill="#e8effd" stroke="#2563eb"/>
+    <text x="422" y="92" text-anchor="middle">变换 / 分析</text>
+    <text x="504" y="92" text-anchor="middle" fill="#2563eb">→</text>
+    <rect x="520" y="66" width="132" height="42" rx="10" fill="#e8effd" stroke="#2563eb"/>
+    <text x="586" y="92" text-anchor="middle">特征提取</text>
+    <text x="668" y="92" text-anchor="middle" fill="#2563eb">→</text>
+    <rect x="684" y="66" width="132" height="42" rx="10" fill="#e8effd" stroke="#2563eb"/>
+    <text x="750" y="92" text-anchor="middle">分割 / 描述</text>
+    <text x="828" y="92" text-anchor="middle" fill="#2563eb">→</text>
+    <rect x="844" y="66" width="88" height="42" rx="10" fill="#e8effd" stroke="#2563eb"/>
+    <text x="888" y="92" text-anchor="middle">识别</text>
+  </g>
+
+  <!-- 八章卡片 -->
+  <g>
+    <!-- row 1 -->
+    <g>
+      <rect x="28" y="150" width="216" height="170" rx="14" fill="#ffffff" stroke="#dde4ef"/>
+      <text x="48" y="184" font-size="12" font-weight="700" fill="#2563eb">第 1 章 · 5 知识点</text>
+      <text x="48" y="214" font-size="16" font-weight="700" fill="#1c2433">绪论</text>
+      <text x="48" y="252" font-size="12.5" fill="#566178">数字图像与像素</text>
+      <text x="48" y="276" font-size="12.5" fill="#566178">图像处理系统组成</text>
+      <text x="48" y="300" font-size="12.5" fill="#566178">应用领域与发展</text>
+    </g>
+    <g>
+      <rect x="260" y="150" width="216" height="170" rx="14" fill="#ffffff" stroke="#dde4ef"/>
+      <text x="280" y="184" font-size="12" font-weight="700" fill="#2563eb">第 2 章 · 9 知识点</text>
+      <text x="280" y="214" font-size="16" font-weight="700" fill="#1c2433">数字图像基础</text>
+      <text x="280" y="252" font-size="12.5" fill="#566178">取样与量化</text>
+      <text x="280" y="276" font-size="12.5" fill="#566178">邻域与邻接</text>
+      <text x="280" y="300" font-size="12.5" fill="#566178">三种像素距离测度</text>
+    </g>
+    <g>
+      <rect x="492" y="150" width="216" height="170" rx="14" fill="#ffffff" stroke="#dde4ef"/>
+      <text x="512" y="184" font-size="12" font-weight="700" fill="#2563eb">第 3 章 · 25 知识点</text>
+      <text x="512" y="214" font-size="16" font-weight="700" fill="#1c2433">灰度变换与空间滤波</text>
+      <text x="512" y="252" font-size="12.5" fill="#566178">灰度 / 对数 / 幂律变换</text>
+      <text x="512" y="276" font-size="12.5" fill="#566178">直方图均衡化</text>
+      <text x="512" y="300" font-size="12.5" fill="#566178">平滑、锐化与空间滤波</text>
+    </g>
+    <g>
+      <rect x="724" y="150" width="216" height="170" rx="14" fill="#ffffff" stroke="#dde4ef"/>
+      <text x="744" y="184" font-size="12" font-weight="700" fill="#2563eb">第 4 章 · 19 知识点</text>
+      <text x="744" y="214" font-size="16" font-weight="700" fill="#1c2433">频率域滤波</text>
+      <text x="744" y="252" font-size="12.5" fill="#566178">一维 / 二维 DFT</text>
+      <text x="744" y="276" font-size="12.5" fill="#566178">频谱与卷积定理</text>
+      <text x="744" y="300" font-size="12.5" fill="#566178">低通 / 高通滤波器</text>
+    </g>
+    <!-- row 2 -->
+    <g>
+      <rect x="28" y="332" width="216" height="170" rx="14" fill="#ffffff" stroke="#dde4ef"/>
+      <text x="48" y="366" font-size="12" font-weight="700" fill="#2563eb">第 5 章 · 20 知识点</text>
+      <text x="48" y="396" font-size="16" font-weight="700" fill="#1c2433">图像复原与重建</text>
+      <text x="48" y="434" font-size="12.5" fill="#566178">退化与噪声模型</text>
+      <text x="48" y="458" font-size="12.5" fill="#566178">逆滤波 / 维纳滤波</text>
+      <text x="48" y="482" font-size="12.5" fill="#566178">投影与滤波反投影</text>
+    </g>
+    <g>
+      <rect x="260" y="332" width="216" height="170" rx="14" fill="#ffffff" stroke="#dde4ef"/>
+      <text x="280" y="366" font-size="12" font-weight="700" fill="#2563eb">第 6 章 · 11 知识点</text>
+      <text x="280" y="396" font-size="16" font-weight="700" fill="#1c2433">彩色图像处理</text>
+      <text x="280" y="434" font-size="12.5" fill="#566178">RGB 颜色模型</text>
+      <text x="280" y="458" font-size="12.5" fill="#566178">CMY / CMYK 减色模型</text>
+      <text x="280" y="482" font-size="12.5" fill="#566178">HSI 模型与彩色变换</text>
+    </g>
+    <g>
+      <rect x="492" y="332" width="216" height="170" rx="14" fill="#ffffff" stroke="#dde4ef"/>
+      <text x="512" y="366" font-size="12" font-weight="700" fill="#2563eb">第 7 章 · 21 知识点</text>
+      <text x="512" y="396" font-size="16" font-weight="700" fill="#1c2433">形态学图像处理</text>
+      <text x="512" y="434" font-size="12.5" fill="#566178">腐蚀与膨胀</text>
+      <text x="512" y="458" font-size="12.5" fill="#566178">开运算 / 闭运算</text>
+      <text x="512" y="482" font-size="12.5" fill="#566178">形态学重建与边界提取</text>
+    </g>
+    <g>
+      <rect x="724" y="332" width="216" height="170" rx="14" fill="#ffffff" stroke="#dde4ef"/>
+      <text x="744" y="366" font-size="12" font-weight="700" fill="#2563eb">第 8 章 · 11 知识点</text>
+      <text x="744" y="396" font-size="16" font-weight="700" fill="#1c2433">图像分割</text>
+      <text x="744" y="434" font-size="12.5" fill="#566178">边缘检测与连接</text>
+      <text x="744" y="458" font-size="12.5" fill="#566178">全局 / Otsu 阈值分割</text>
+      <text x="744" y="482" font-size="12.5" fill="#566178">区域生长与分水岭</text>
+    </g>
+  </g>
+</svg>

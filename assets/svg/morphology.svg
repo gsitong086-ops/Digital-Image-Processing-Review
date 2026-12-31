@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 280" font-family="'Microsoft YaHei','PingFang SC',system-ui,sans-serif">
+  <rect x="0" y="0" width="420" height="280" fill="#f7f9fd"/>
+  <!-- 腐蚀行 -->
+  <text x="210" y="26" text-anchor="middle" font-size="13" font-weight="700" fill="#1c2433">腐蚀 A ⊖ B：前景收缩、剥离凸出</text>
+  <g font-size="11.5" fill="#566178">
+    <text x="80" y="56" text-anchor="middle">原始集合 A</text>
+    <text x="210" y="56" text-anchor="middle">结构元素 B</text>
+    <text x="340" y="56" text-anchor="middle">腐蚀结果</text>
+  </g>
+  <!-- A 外围圈 5x5 -->
+  <g fill="#2563eb">
+    <rect x="50" y="66" width="20" height="20"/><rect x="70" y="66" width="20" height="20"/><rect x="90" y="66" width="20" height="20"/><rect x="110" y="66" width="20" height="20"/>
+    <rect x="50" y="86" width="20" height="20"/><rect x="110" y="86" width="20" height="20"/>
+    <rect x="50" y="106" width="20" height="20"/><rect x="110" y="106" width="20" height="20"/>
+    <rect x="50" y="126" width="20" height="20"/><rect x="70" y="126" width="20" height="20"/><rect x="90" y="126" width="20" height="20"/><rect x="110" y="126" width="20" height="20"/>
+  </g>
+  <!-- SE 3x3 -->
+  <g fill="#e07a3c">
+    <rect x="190" y="86" width="20" height="20"/><rect x="210" y="86" width="20" height="20"/><rect x="230" y="86" width="20" height="20"/>
+    <rect x="190" y="106" width="20" height="20"/><rect x="210" y="106" width="20" height="20"/><rect x="230" y="106" width="20" height="20"/>
+    <rect x="190" y="126" width="20" height="20"/><rect x="210" y="126" width="20" height="20"/><rect x="230" y="126" width="20" height="20"/>
+  </g>
+  <!-- 腐蚀结果：内圈 3x3 -->
+  <g fill="#2563eb">
+    <rect x="320" y="86" width="20" height="20"/><rect x="340" y="86" width="20" height="20"/><rect x="360" y="86" width="20" height="20"/>
+    <rect x="320" y="106" width="20" height="20"/><rect x="340" y="106" width="20" height="20"/><rect x="360" y="106" width="20" height="20"/>
+    <rect x="320" y="126" width="20" height="20"/><rect x="340" y="126" width="20" height="20"/><rect x="360" y="126" width="20" height="20"/>
+  </g>
+  <!-- 膨胀行 -->
+  <text x="210" y="176" text-anchor="middle" font-size="13" font-weight="700" fill="#1c2433">膨胀 A ⊕ B：前景加厚、填补缺口</text>
+  <g font-size="11.5" fill="#566178">
+    <text x="80" y="206" text-anchor="middle">原始集合 A</text>
+    <text x="210" y="206" text-anchor="middle">结构元素 B</text>
+    <text x="340" y="206" text-anchor="middle">膨胀结果</text>
+  </g>
+  <g fill="#2563eb">
+    <rect x="50" y="216" width="20" height="20"/><rect x="70" y="216" width="20" height="20"/><rect x="90" y="216" width="20" height="20"/><rect x="110" y="216" width="20" height="20"/>
+    <rect x="50" y="236" width="20" height="20"/><rect x="110" y="236" width="20" height="20"/>
+    <rect x="50" y="256" width="20" height="20"/><rect x="110" y="256" width="20" height="20"/>
+  </g>
+  <g fill="#e07a3c">
+    <rect x="190" y="236" width="20" height="20"/><rect x="210" y="236" width="20" height="20"/><rect x="230" y="236" width="20" height="20"/>
+    <rect x="190" y="256" width="20" height="20"/><rect x="210" y="256" width="20" height="20"/><rect x="230" y="256" width="20" height="20"/>
+  </g>
+  <g fill="#2563eb">
+    <rect x="300" y="216" width="20" height="20"/><rect x="320" y="216" width="20" height="20"/><rect x="340" y="216" width="20" height="20"/><rect x="360" y="216" width="20" height="20"/><rect x="380" y="216" width="20" height="20"/>
+    <rect x="300" y="236" width="20" height="20"/><rect x="320" y="236" width="20" height="20"/><rect x="340" y="236" width="20" height="20"/><rect x="360" y="236" width="20" height="20"/><rect x="380" y="236" width="20" height="20"/>
+    <rect x="300" y="256" width="20" height="20"/><rect x="320" y="256" width="20" height="20"/><rect x="340" y="256" width="20" height="20"/><rect x="360" y="256" width="20" height="20"/><rect x="380" y="256" width="20" height="20"/>
+  </g>
+</svg>

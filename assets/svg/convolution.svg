@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 180" font-family="'Microsoft YaHei','PingFang SC',system-ui,sans-serif">
+  <rect x="0" y="0" width="420" height="180" fill="#f7f9fd"/>
+  <text x="100" y="34" text-anchor="middle" font-size="13" font-weight="700" fill="#1c2433">相关：核不翻转</text>
+  <text x="320" y="34" text-anchor="middle" font-size="13" font-weight="700" fill="#1c2433">卷积：核先翻转</text>
+  <!-- 左核 -->
+  <g stroke="#b9c4d6" stroke-width="1">
+    <rect x="60" y="54" width="28" height="28"/><rect x="88" y="54" width="28" height="28"/><rect x="116" y="54" width="28" height="28"/>
+    <rect x="60" y="82" width="28" height="28"/><rect x="88" y="82" width="28" height="28"/><rect x="116" y="82" width="28" height="28"/>
+    <rect x="60" y="110" width="28" height="28"/><rect x="88" y="110" width="28" height="28"/><rect x="116" y="110" width="28" height="28"/>
+  </g>
+  <g font-size="11" fill="#1c2433" text-anchor="middle">
+    <text x="74" y="72">1</text><text x="102" y="72">2</text><text x="130" y="72">3</text>
+    <text x="74" y="100">4</text><text x="102" y="100">5</text><text x="130" y="100">6</text>
+    <text x="74" y="128">7</text><text x="102" y="128">8</text><text x="130" y="128">9</text>
+  </g>
+  <text x="210" y="92" text-anchor="middle" font-size="13" fill="#e07a3c">翻转 →</text>
+  <text x="210" y="116" text-anchor="middle" font-size="10.5" fill="#566178">上下、左右各翻一次</text>
+  <!-- 右核（180°翻转） -->
+  <g stroke="#b9c4d6" stroke-width="1">
+    <rect x="280" y="54" width="28" height="28"/><rect x="308" y="54" width="28" height="28"/><rect x="336" y="54" width="28" height="28"/>
+    <rect x="280" y="82" width="28" height="28"/><rect x="308" y="82" width="28" height="28"/><rect x="336" y="82" width="28" height="28"/>
+    <rect x="280" y="110" width="28" height="28"/><rect x="308" y="110" width="28" height="28"/><rect x="336" y="110" width="28" height="28"/>
+  </g>
+  <g font-size="11" fill="#1c2433" text-anchor="middle">
+    <text x="294" y="72">9</text><text x="322" y="72">8</text><text x="350" y="72">7</text>
+    <text x="294" y="100">6</text><text x="322" y="100">5</text><text x="350" y="100">4</text>
+    <text x="294" y="128">3</text><text x="322" y="128">2</text><text x="350" y="128">1</text>
+  </g>
+  <text x="210" y="162" text-anchor="middle" font-size="12" fill="#566178">对称滤波器相关与卷积结果相同；翻转是二者唯一区别</text>
+</svg>
