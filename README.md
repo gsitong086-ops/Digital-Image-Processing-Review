@@ -63,5 +63,6 @@ DIP-Review/
 
 ## 部署
 
+- GitHub Pages 在线地址：https://gsitong086-ops.github.io/Digital-Image-Processing-Review/
+- 仓库：https://github.com/gsitong086-ops/Digital-Image-Processing-Review （分支 main，根目录部署）。
 - GitHub Pages 为静态托管，仅能运行前端页面；答题助手为本地检索，不涉及后端。
-- 仓库：`Digital-Image-Processing-Review`。
