@@ -103,6 +103,14 @@ html[data-theme="dark"] .tag.level-了解 { background: #2b3345; color: #9ca3af;
 /* 公式卡片 */
 .formula-card { border-left: 3px solid var(--accent-2); }
 .formula-expr { font-family: "Cambria Math", Georgia, serif; font-size: 15px; margin: 10px 0; }
+
+/* KaTeX 公式（本地 vendor 资源，离线可用） */
+.math { overflow-x: auto; overflow-y: hidden; max-width: 100%; }
+.math-display { display: block; text-align: center; margin: 10px 0; padding: 6px 4px; }
+.math-inline { display: inline-block; vertical-align: middle; }
+.math .katex { font-size: 1.05em; }
+.katex-display { margin: 6px 0; }
+.formula-plain { font-family: "Cambria Math", Georgia, serif; font-size: 15px; }
 .symbol-row { font-size: 13px; color: var(--text-2); margin: 4px 0; }
 
 /* 算法卡片 */

@@ -119,8 +119,8 @@ window.KB_CH2 = {
           relations: ["图像平滑", "噪声模型"],
           pitfalls: ["多幅图像必须严格对齐，否则平均会产生模糊与重影。"],
           formulas: [
-            { expr: "ḡ(x,y) = (1/K) Σᵢ gᵢ(x,y)", meaning: "K 幅配准含噪图像的算术平均" },
-            { expr: "Var[ḡ] = Var[η]/K", meaning: "平均后噪声方差降为原噪声方差的 1/K" }
+            { expr: "ḡ(x,y) = (1/K) Σᵢ gᵢ(x,y)", latex: "\\bar{g}(x,y)=\\frac{1}{K}\\sum_{i}g_i(x,y)", meaning: "K 幅配准含噪图像的算术平均" },
+            { expr: "Var[ḡ] = Var[η]/K", latex: "\\mathrm{Var}[\\bar{g}]=\\frac{\\mathrm{Var}[\\eta]}{K}", meaning: "平均后噪声方差降为原噪声方差的 1/K" }
           ],
           sources: [
             { type: "PPT课件", file: "Chapter_02_Digital_Image_Fundamentals_中文.pptx", loc: "p60–65" },

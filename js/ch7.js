@@ -28,7 +28,7 @@ window.KB_CH7 = {
           id: "c7-2-1", title: "腐蚀", level: "掌握",
           definition: "集合 A 被结构元素 B 腐蚀：结果是所有使 B 平移后完全包含于 A 的点 z 的集合。腐蚀是收缩运算：分离相连对象、剥离凸出部分，同时使对象收缩。",
           formulas: [
-            { expr: "A ⊖ B = { z | (B)z ⊆ A }", meaning: "腐蚀：B 平移后完全包含于 A 的原点集合" }
+            { expr: "A ⊖ B = { z | (B)z ⊆ A }", latex: "A\\ominus B=\\{z\\mid (B)_z\\subseteq A\\}", meaning: "腐蚀：B 平移后完全包含于 A 的原点集合" }
           ],
           relations: ["膨胀", "开运算", "边界提取"],
           pitfalls: ["腐蚀使前景对象变小、变细；不能只收缩不考虑连通性。"],
@@ -41,7 +41,7 @@ window.KB_CH7 = {
           id: "c7-2-2", title: "膨胀", level: "掌握",
           definition: "集合 A 被 B 膨胀：结果是所有使反射后的 B 平移后与 A 至少有一个元素重叠的点 z 的集合。膨胀是加厚运算：可架接缺口、修复断裂和凹陷，同时放大对象。",
           formulas: [
-            { expr: "A ⊕ B = { z | (B̂)z ∩ A ≠ ∅ }", meaning: "膨胀：反射后的 B 平移后与 A 相交的原点集合" }
+            { expr: "A ⊕ B = { z | (B̂)z ∩ A ≠ ∅ }", latex: "A\\oplus B=\\{z\\mid (\\hat{B})_z\\cap A\\neq\\varnothing\\}", meaning: "膨胀：反射后的 B 平移后与 A 相交的原点集合" }
           ],
           relations: ["腐蚀", "闭运算"],
           pitfalls: ["膨胀使前景对象变大、变粗；与腐蚀互为对偶。"],
@@ -68,7 +68,7 @@ window.KB_CH7 = {
           id: "c7-3-1", title: "开运算", level: "掌握",
           definition: "A 被 B 开运算：先用 B 腐蚀 A，再用 B 对结果膨胀。几何上相当于 B 在 A 边界内部滚动，边界由最深入 A 内侧的点定义；开运算圆化外凸角，移除小于 SE 的突出对象。",
           formulas: [
-            { expr: "A ∘ B = (A ⊖ B) ⊕ B", meaning: "开运算：先腐蚀后膨胀" }
+            { expr: "A ∘ B = (A ⊖ B) ⊕ B", latex: "A\\circ B=(A\\ominus B)\\oplus B", meaning: "开运算：先腐蚀后膨胀" }
           ],
           relations: ["腐蚀", "膨胀", "闭运算"],
           sources: [
@@ -80,7 +80,7 @@ window.KB_CH7 = {
           id: "c7-3-2", title: "闭运算", level: "掌握",
           definition: "A 被 B 闭运算：先用 B 膨胀 A，再用 B 对结果腐蚀。几何上 B 在边界外侧滚动；闭运算圆化内凹角，弥合细小缺口和裂缝。",
           formulas: [
-            { expr: "A • B = (A ⊕ B) ⊖ B", meaning: "闭运算：先膨胀后腐蚀" }
+            { expr: "A • B = (A ⊕ B) ⊖ B", latex: "A\\bullet B=(A\\oplus B)\\ominus B", meaning: "闭运算：先膨胀后腐蚀" }
           ],
           relations: ["开运算", "膨胀", "腐蚀"],
           pitfalls: ["开运算先腐后胀，闭运算先胀后腐；二者互为对偶。"],
@@ -116,7 +116,7 @@ window.KB_CH7 = {
           id: "c7-4-1", title: "边界提取", level: "掌握",
           definition: "集合 A 的边界 β(A) = A − (A⊖B)，即原图减去腐蚀结果；3×3 SE 得到一像素厚的边界。",
           formulas: [
-            { expr: "β(A) = A − (A ⊖ B)", meaning: "边界提取：原图减腐蚀结果" }
+            { expr: "β(A) = A − (A ⊖ B)", latex: "\\beta(A)=A-(A\\ominus B)", meaning: "边界提取：原图减腐蚀结果" }
           ],
           relations: ["腐蚀", "区域填充"],
           sources: [
@@ -128,7 +128,7 @@ window.KB_CH7 = {
           id: "c7-4-2", title: "孔洞填充", level: "掌握",
           definition: "给定边界内一个种子点，用十字形 SE 反复膨胀 Xₖ，每次与 Aᶜ 求交集，迭代到 Xₖ=X(k−1) 为止，可填充被边界包围的孔洞。",
           formulas: [
-            { expr: "Xₖ = (X(k−1) ⊕ B) ∩ Aᶜ", meaning: "孔洞填充迭代式；Aᶜ 把结果限制在背景内" }
+            { expr: "Xₖ = (X(k−1) ⊕ B) ∩ Aᶜ", latex: "X_k=(X_{k-1}\\oplus B)\\cap A^c", meaning: "孔洞填充迭代式；Aᶜ 把结果限制在背景内" }
           ],
           relations: ["膨胀", "连通分量"],
           sources: [
@@ -138,7 +138,7 @@ window.KB_CH7 = {
         },
         {
           id: "c7-4-3", title: "连通分量提取", level: "掌握",
-          definition: "给定连通分量上一个种子点，用正方形 SE 反复膨胀并与 A 求交集，迭代到稳定，可提取整个连通分量；与孔洞填充类似，只是使用 A 而不是 A^c。",
+          definition: "给定连通分量上一个种子点，用正方形 SE 反复膨胀并与 A 求交集，迭代到稳定，可提取整个连通分量；与孔洞填充类似，只是使用 A 而不是 A 的补集。",
           relations: ["连通性", "孔洞填充"],
           sources: [
             { type: "PPT课件", file: "Chapter_09_Mathematical_Morphologyv2_中文.pptx", loc: "p50–53" },
@@ -185,7 +185,7 @@ window.KB_CH7 = {
             "灰度开运算：SE 向上顶住图像下表面所能达到的最高值；闭运算：SE 向下压到曲线上侧的最低值。"
           ],
           formulas: [
-            { expr: "形态学梯度 = δ(f) − ε(f)", meaning: "膨胀减腐蚀，突出边缘" }
+            { expr: "形态学梯度 = δ(f) − ε(f)", latex: "\\delta(f)-\\varepsilon(f)", meaning: "膨胀减腐蚀，突出边缘" }
           ],
           relations: ["灰度腐蚀", "灰度膨胀", "边缘检测"],
           sources: [
@@ -197,8 +197,8 @@ window.KB_CH7 = {
           id: "c7-5-3", title: "顶帽变换与底帽变换", level: "了解",
           definition: "顶帽变换 = 原图 − 开运算结果，保留亮细节；底帽变换 = 闭运算结果 − 原图，保留暗细节。重要应用是修正非均匀照明，作为分割前的一步。",
           formulas: [
-            { expr: "顶帽：T = f − (f ∘ b)", meaning: "保留小于 SE 的亮细节" },
-            { expr: "底帽：B = (f • b) − f", meaning: "保留小于 SE 的暗细节" }
+            { expr: "顶帽：T = f − (f ∘ b)", latex: "\\text{顶帽 }T=f-(f\\circ b)", meaning: "保留小于 SE 的亮细节" },
+            { expr: "底帽：B = (f • b) − f", latex: "\\text{底帽 }B=(f\\bullet b)-f", meaning: "保留小于 SE 的暗细节" }
           ],
           relations: ["灰度开运算", "灰度闭运算", "阈值分割"],
           pitfalls: ["顶帽提亮细节、底帽提暗细节；常用于校正不均匀光照。"],
@@ -253,8 +253,8 @@ window.KB_CH7 = {
             "结构元尺寸不能超过目标结构宽度，否则细结构会被整段删掉；幂等性意味着对稳定结果重复开闭运算不再变化。"
           ],
           formulas: [
-            { expr: "A ∘ B ⊆ A ⊆ A • B", meaning: "开运算结果为子集、闭运算结果包含原图" },
-            { expr: "(A ∘ B)ᶜ = Aᶜ • B̂", meaning: "开、闭运算关于补集和映像互为对偶" }
+            { expr: "A ∘ B ⊆ A ⊆ A • B", latex: "A\\circ B\\subseteq A\\subseteq A\\bullet B", meaning: "开运算结果为子集、闭运算结果包含原图" },
+            { expr: "(A ∘ B)ᶜ = Aᶜ • B̂", latex: "(A\\circ B)^c=A^c\\bullet \\hat{B}", meaning: "开、闭运算关于补集和映像互为对偶" }
           ],
           relations: ["开运算", "闭运算", "形态学滤波"],
           sources: [

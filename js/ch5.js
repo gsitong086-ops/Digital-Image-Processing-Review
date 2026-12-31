@@ -23,7 +23,7 @@ window.KB_CH5 = {
             "周期噪声在频谱中表现为规则的离散尖峰，适合用频域陷波/带阻去除。"
           ],
           formulas: [
-            { expr: "g(x,y) = f(x,y) + η(x,y)", meaning: "噪声叠加模型" }
+            { expr: "g(x,y) = f(x,y) + η(x,y)", latex: "g(x,y)=f(x,y)+\\eta(x,y)", meaning: "噪声叠加模型" }
           ],
           relations: ["空间滤波", "周期噪声", "陷波滤波"],
           pitfalls: ["噪声项 η 的统计特性（分布、均值、相关性）决定选用哪种复原滤波器。"],
@@ -100,8 +100,8 @@ window.KB_CH5 = {
           id: "c5-3-1", title: "线性、位置不变退化模型", level: "理解",
           definition: "退化建模 g = h * f + η，h 为退化函数冲激响应（点扩散函数），卷积意味着退化是线性且位置不变的。傅里域中 G = H·F + N。若退化函数未知，同时恢复 f 和 h 的问题称为盲去卷积。",
           formulas: [
-            { expr: "g(x,y) = h(x,y) * f(x,y) + η(x,y)", meaning: "线性位置不变退化模型（卷积形式）" },
-            { expr: "G(u,v) = H(u,v)F(u,v) + N(u,v)", meaning: "退化模型的频域形式" }
+            { expr: "g(x,y) = h(x,y) * f(x,y) + η(x,y)", latex: "g(x,y)=h(x,y)*f(x,y)+\\eta(x,y)", meaning: "线性位置不变退化模型（卷积形式）" },
+            { expr: "G(u,v) = H(u,v)F(u,v) + N(u,v)", latex: "G(u,v)=H(u,v)F(u,v)+N(u,v)", meaning: "退化模型的频域形式" }
           ],
           relations: ["逆滤波", "维纳滤波", "卷积定理"],
           pitfalls: ["位置不变指退化机制只取决于像素值，不取决于像素所处位置。"],
@@ -117,7 +117,7 @@ window.KB_CH5 = {
             "逆滤波在退化函数接近零的频率上会放大噪声，实际常把恢复限制在原点附近 H 不可能为零的频率上（带截止的逆滤波）。"
           ],
           formulas: [
-            { expr: "F̂(u,v) = G(u,v) / H(u,v)", meaning: "逆滤波；H=0 处无法复原" }
+            { expr: "F̂(u,v) = G(u,v) / H(u,v)", latex: "\\hat{F}(u,v)=G(u,v)/H(u,v)", meaning: "逆滤波；H=0 处无法复原" }
           ],
           relations: ["维纳滤波", "逆滤波"],
           pitfalls: ["纯逆滤波在低 H 处会被噪声淹没，噪声一大就不能直接用。"],
@@ -134,8 +134,8 @@ window.KB_CH5 = {
             "特殊情形：无噪声时退化为逆滤波；无模糊时输出为观测本身。"
           ],
           formulas: [
-            { expr: "H_W(u,v) = H*(u,v) / [|H(u,v)|² + S_ηη(u,v)/S_ff(u,v)]", meaning: "维纳滤波器传递函数（H* 为 H 的共轭）" },
-            { expr: "F̂(u,v) = H_W(u,v) · G(u,v)", meaning: "维纳复原输出" }
+            { expr: "H_W(u,v) = H*(u,v) / [|H(u,v)|² + S_ηη(u,v)/S_ff(u,v)]", latex: "H_W(u,v)=\\frac{H^*(u,v)}{|H(u,v)|^2+S_{\\eta\\eta}/S_{ff}}", meaning: "维纳滤波器传递函数（H* 为 H 的共轭）" },
+            { expr: "F̂(u,v) = H_W(u,v) · G(u,v)", latex: "\\hat{F}(u,v)=H_W(u,v)\\cdot G(u,v)", meaning: "维纳复原输出" }
           ],
           relations: ["逆滤波", "约束最小二乘滤波", "功率谱"],
           pitfalls: ["维纳滤波需要图像与噪声的功率谱统计量；不知道功率谱时退而求其次用 CLS。"],
@@ -201,7 +201,7 @@ window.KB_CH5 = {
             "采样角度数量与射线数量决定重建图像质量，需防止混叠。"
           ],
           formulas: [
-            { expr: "H(ω) = |ω|", meaning: "滤波反投影中的斜坡（高通）滤波函数" }
+            { expr: "H(ω) = |ω|", latex: "H(\\omega)=|\\omega|", meaning: "滤波反投影中的斜坡（高通）滤波函数" }
           ],
           relations: ["反投影", "傅里叶切片定理"],
           pitfalls: ["简单反投影模糊；FBP 先在频域用斜坡滤波，再做反投影，二者区别是考试重点。"],
@@ -235,7 +235,7 @@ window.KB_CH5 = {
             "只对单一极性脉冲有效：椒、盐同时存在时任何 Q 都只能抑制一种而放大另一种；使用前必须已知噪声极性，极性错误比不滤波更差。"
           ],
           formulas: [
-            { expr: "ĝ = Σ f^(Q+1) / Σ f^Q", meaning: "反谐波（反调和）均值滤波器，Q 为阶数" }
+            { expr: "ĝ = Σ f^(Q+1) / Σ f^Q", latex: "\\hat{g}=\\frac{\\sum f^{Q+1}}{\\sum f^{Q}}", meaning: "反谐波（反调和）均值滤波器，Q 为阶数" }
           ],
           relations: ["均值类滤波器", "顺序统计滤波器"],
           sources: [

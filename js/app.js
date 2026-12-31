@@ -58,6 +58,35 @@
   // ---------- 工具 ----------
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function byId(id) { return document.getElementById(id); }
+
+  // 公式卡片模板：有 latex 交本地 KaTeX 渲染，无 latex 退回纯文本兜底表达式
+  function mathBlock(latex, expr, display) {
+    if (latex) {
+      return '<div class="math ' + (display ? "math-display" : "math-inline") + '" data-latex="' + esc(latex) + '">' + esc(expr || latex) + "</div>";
+    }
+    return '<div class="formula-plain">' + esc(expr || "") + "</div>";
+  }
+  // 统一公式渲染入口：动态生成内容（章节/搜索/助手/速查/弹窗）都须在 innerHTML 后调用
+  function renderMath(scope) {
+    var els = (scope || document).querySelectorAll(".math");
+    Array.prototype.forEach.call(els, function (el) {
+      if (el.dataset.mathDone === "1") return;
+      var tex = el.getAttribute("data-latex") || "";
+      if (window.katex && tex) {
+        try {
+          katex.render(tex, el, {
+            displayMode: el.classList.contains("math-display"),
+            throwOnError: false,
+            output: "html",
+            trust: false
+          });
+          el.dataset.mathDone = "1";
+          return;
+        } catch (e) { /* 落到纯文本兜底 */ }
+      }
+      el.dataset.mathDone = "1";
+    });
+  }
   function chapterName(id) { var c = chapters.find(function (x) { return x.id === id; }); return c ? "第" + c.no + "章 " + c.title : id; }
   function chapterOfF(f) { return chapterName(f.chapter); }
 
@@ -184,6 +213,7 @@
     });
     var em = byId("em-filter");
     if (em) em.onchange = function () { onlyEmphasis = em.checked; renderChapters(v); };
+    renderMath(v);
     bindPointClicks(v);
   }
 
@@ -237,7 +267,7 @@
     var def = p.definition ? "<div class='point-body'><b>定义：</b>" + esc(p.definition) + "</div>" : "";
     var bullets = p.bullets && p.bullets.length ? "<ul>" + p.bullets.map(function (b) { return "<li>" + esc(b) + "</li>"; }).join("") + "</ul>" : "";
     var formulas = (p.formulas || []).map(function (f) {
-      return '<div class="formula-line">' + esc(f.expr) + (f.meaning ? "<br><span class='sub'>" + esc(f.meaning) + "</span>" : "") + "</div>";
+      return '<div class="formula-line">' + mathBlock(f.latex, f.expr, false) + (f.meaning ? "<br><span class='sub'>" + esc(f.meaning) + "</span>" : "") + "</div>";
     }).join("");
     var pitfalls = p.pitfalls && p.pitfalls.length ? "<div class='point-body'><b>易错点：</b><ul>" + p.pitfalls.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul></div>" : "";
     var relations = p.relations && p.relations.length ? "<div class='source-line'>相关：" + p.relations.map(function (r) { return '<span class="rel-chip" data-term="' + esc(r) + '">' + esc(r) + "</span>"; }).join("、") + "</div>" : "";
@@ -276,9 +306,10 @@
         var cond = f.condition ? '<div class="source-line">适用条件：' + esc(f.condition) + "</div>" : "";
         var src = f.source && f.source.length ? '<div class="source-line">来源：' + f.source.map(function (s) { return esc(s.type) + " " + esc(s.loc || ""); }).join("；") + "</div>" : "";
         return '<div class="card formula-card" id="f-' + esc(f.id) + '"><h3>' + esc(f.name) + ' <span class="tag">' + esc(chapterName(f.chapter)) + "</span></h3>" +
-          '<div class="formula-expr">' + esc(f.expr) + "</div>" + syms +
+          mathBlock(f.latex, f.expr, true) + syms +
           '<div class="sub">' + esc(f.meaning) + "</div>" + cond + src + "</div>";
       }).join("") || '<div class="empty">该章节暂无公式。</div>';
+      renderMath(list);
     }
     byId("f-filter").onchange = draw;
     draw();
@@ -378,12 +409,12 @@
         return '<div class="answer-block"><h4><span class="tag">' + esc(p.chapterTitle) + "</span> " + esc(p.title) + "</h4>" +
           '<div class="sub">' + esc(p.definition) + "</div>" +
           (p.bullets ? "<ul>" + p.bullets.map(function (b) { return "<li>" + esc(b) + "</li>"; }).join("") + "</ul>" : "") +
-          (p.formulas ? p.formulas.map(function (f) { return '<div class="formula-line">' + esc(f.expr) + "</div>"; }).join("") : "") +
+          (p.formulas ? p.formulas.map(function (f) { return '<div class="formula-line">' + mathBlock(f.latex, f.expr, false) + "</div>"; }).join("") : "") +
           '<div class="source-line">来源：' + p.sources.map(function (s) { return esc(s.type) + " " + esc(s.loc || ""); }).join("；") + "</div></div>";
       }
       if (r.kind === "公式") {
         var f = r.item;
-        return '<div class="answer-block"><h4>公式：' + esc(f.name) + "</h4><div class='formula-expr'>" + esc(f.expr) + "</div>" +
+        return '<div class="answer-block"><h4>公式：' + esc(f.name) + "</h4>" + mathBlock(f.latex, f.expr, true) +
           '<div class="sub">' + esc(f.meaning) + "</div>" +
           (f.symbols ? f.symbols.map(function (s) { return '<div class="symbol-row"><b>' + esc(s.s) + "</b>：" + esc(s.m) + "</div>"; }).join("") : "") + "</div>";
       }
@@ -404,6 +435,7 @@
     var relatedHw = homework.filter(function (h) { return h.chapter && top.some(function (r) { return r.item.chapter === h.chapter; }); });
     if (relatedHw.length) html += '<div class="answer-block"><h4>相关作业题</h4>' + relatedHw.map(function (h) { return '<div class="sub">' + esc(h.title) + "：" + esc(h.text) + "</div>"; }).join("") + "</div>";
     out.innerHTML = html;
+    renderMath(out);
   }
 
   // ---------- 考前速查 ----------
@@ -415,7 +447,7 @@
 
     var keyIds = ["f-invert", "f-log", "f-power", "f-heq", "f-lap", "f-grad", "f-dft2", "f-conv", "f-filt", "f-glpf", "f-wiener", "f-erode", "f-dilate", "f-open", "f-close", "f-tophat"];
     var fHtml = formulas.filter(function (f) { return keyIds.indexOf(f.id) >= 0; }).map(function (f) {
-      return "<li><b>" + esc(f.name) + "</b>：" + esc(f.expr) + "</li>";
+      return "<li><b>" + esc(f.name) + "</b>：" + mathBlock(f.latex, f.expr, false) + "</li>";
     }).join("");
     var algoHtml = algorithms.map(function (a) {
       return "<li><b>" + esc(a.name) + "</b>：" + esc(a.steps.join(" → ")) + "</li>";
@@ -436,6 +468,7 @@
       '<div class="card cheat-card"><h4>老师强调（录音）</h4><ul>' + (hlHtml || '<li>暂无</li>') + "</ul></div>" +
       "</div>" +
       '<div class="note-warn" style="margin-top:16px">考前速查为紧凑索引；完整定义、推导与例题请回到章节知识库与公式速查查看。</div>';
+    renderMath(v);
   }
 
   // ---------- 复习管理 ----------

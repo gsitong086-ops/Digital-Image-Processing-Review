@@ -22,7 +22,7 @@ window.KB_CH3 = {
         {
           id: "c3-1-2", title: "图像反转（负片）", level: "掌握",
           definition: "灰度级范围 [0, L−1] 时，反转变换 s = (L−1) − r，可增强嵌入在暗区域中的白色或灰色细节（如钼靶 X 光片）。",
-          formulas: [{ expr: "s = L − 1 − r", meaning: "灰度反转，输出值顺序与输入相反" }],
+          formulas: [{ expr: "s = L − 1 − r", latex: "s=L-1-r", meaning: "灰度反转，输出值顺序与输入相反" }],
           sources: [
             { type: "PPT课件", file: "Chapter_03a_Intensity_Transformations_(Point_Processing)_中文.pptx", loc: "p14–15" },
             { type: "教材", file: "Gonzalez《数字图像处理》第四版", loc: "p92" }
@@ -35,7 +35,7 @@ window.KB_CH3 = {
             "压低高灰度、抬升低灰度，扩展暗部细节。"
           ],
           formulas: [
-            { expr: "s = c · ln(1 + r)", meaning: "对数灰度变换；c 为比例常数" }
+            { expr: "s = c · ln(1 + r)", latex: "s=c\\ln(1+r)", meaning: "对数灰度变换；c 为比例常数" }
           ],
           relations: ["幂律变换", "频域频谱显示"],
           sources: [
@@ -51,7 +51,7 @@ window.KB_CH3 = {
             "γ 越小暗部越亮，γ 越大亮部越被压缩；γ 过大可能把细节处理得过火。"
           ],
           formulas: [
-            { expr: "s = c · r^γ", meaning: "幂律（伽马）变换；γ 为伽马指数，c 为比例常数" }
+            { expr: "s = c · r^γ", latex: "s=c\\,r^{\\gamma}", meaning: "幂律（伽马）变换；γ 为伽马指数，c 为比例常数" }
           ],
           relations: ["对数变换", "伽马校正"],
           pitfalls: ["γ 与 c 的作用不同：c 是幅度缩放，γ 是曲线形状。"],
@@ -76,7 +76,7 @@ window.KB_CH3 = {
             "反相不改变直方图形状，只把直方图沿灰度轴镜像翻转。"
           ],
           formulas: [
-            { expr: "s = (L − 1) − r", meaning: "灰度倒置（负片变换）；L 为灰度级数，8 位图 L=256" }
+            { expr: "s = (L − 1) − r", latex: "s=(L-1)-r", meaning: "灰度倒置（负片变换）；L 为灰度级数，8 位图 L=256" }
           ],
           relations: ["对数变换", "幂律（伽马）变换"],
           sources: [
@@ -118,7 +118,7 @@ window.KB_CH3 = {
             "受离散化影响，得到的直方图很少完全平坦，但会被拉伸展开。"
           ],
           formulas: [
-            { expr: "sₖ = (L−1)/MN · Σ(j=0…k) nⱼ", meaning: "离散直方图均衡化；nⱼ 为强度 j 像素数，MN 为总像素数" }
+            { expr: "sₖ = (L−1)/MN · Σ(j=0…k) nⱼ", latex: "s_k=\\frac{L-1}{MN}\\sum_{j=0}^{k}n_j", meaning: "离散直方图均衡化；nⱼ 为强度 j 像素数，MN 为总像素数" }
           ],
           relations: ["直方图规定化", "CDF"],
           pitfalls: ["均衡化是自动全局处理，可能增强平滑区域中的微弱噪声；此时宜用局部直方图处理。"],
@@ -176,7 +176,7 @@ window.KB_CH3 = {
             "核尺寸越大，细节越消失、模糊越明显。"
           ],
           formulas: [
-            { expr: "g(s,t) = (1/(mn)) Σ((x,y)∈S) f(x,y)", meaning: "邻域算术均值滤波；S 为 mn 像素邻域" }
+            { expr: "g(s,t) = (1/(mn)) Σ((x,y)∈S) f(x,y)", latex: "g(s,t)=\\frac{1}{mn}\\sum_{(x,y)\\in S}f(x,y)", meaning: "邻域算术均值滤波；S 为 mn 像素邻域" }
           ],
           relations: ["空间滤波", "噪声模型", "中值滤波器"],
           pitfalls: ["均值滤波会模糊边缘；中值滤波是非线性的，不能用加权平均表示。"],
@@ -229,8 +229,8 @@ window.KB_CH3 = {
             "常用 3×3 拉普拉斯核中心为正或负，对应“减去拉普拉斯”的不同写法。"
           ],
           formulas: [
-            { expr: "∇²f = ∂²f/∂x² + ∂²f/∂y²", meaning: "二维拉普拉斯算子" },
-            { expr: "g(x,y) = f(x,y) − ∇²f(x,y)", meaning: "用拉普拉斯结果与原图组合得到锐化图像" }
+            { expr: "∇²f = ∂²f/∂x² + ∂²f/∂y²", latex: "\\nabla^2 f=\\frac{\\partial^2 f}{\\partial x^2}+\\frac{\\partial^2 f}{\\partial y^2}", meaning: "二维拉普拉斯算子" },
+            { expr: "g(x,y) = f(x,y) − ∇²f(x,y)", latex: "g(x,y)=f(x,y)-\\nabla^2 f(x,y)", meaning: "用拉普拉斯结果与原图组合得到锐化图像" }
           ],
           relations: ["二阶导数", "锐化滤波器", "频域拉普拉斯"],
           sources: [
@@ -245,8 +245,8 @@ window.KB_CH3 = {
             "掩模来自原图与平滑图之差；高提升滤波放大掩模的锐化作用。"
           ],
           formulas: [
-            { expr: "g_mask = f − b", meaning: "非锐化掩模（原图减模糊图）" },
-            { expr: "g = f + k · g_mask", meaning: "反锐化掩模；k>1 为高提升滤波" }
+            { expr: "g_mask = f − b", latex: "g_{\\text{mask}}=f-b", meaning: "非锐化掩模（原图减模糊图）" },
+            { expr: "g = f + k · g_mask", latex: "g=f+k\\,g_{\\text{mask}}", meaning: "反锐化掩模；k>1 为高提升滤波" }
           ],
           relations: ["平滑滤波器", "锐化滤波器"],
           sources: [
@@ -262,8 +262,8 @@ window.KB_CH3 = {
             "梯度幅值：M(x,y) = √(Gₓ²+Gᵧ²)，近似 M ≈ |Gₓ|+|Gᵧ|。"
           ],
           formulas: [
-            { expr: "∇f = [Gₓ Gᵧ]ᵀ", meaning: "图像梯度向量" },
-            { expr: "M(x,y) = √(Gₓ² + Gᵧ²)", meaning: "梯度幅值（边缘强度）" }
+            { expr: "∇f = [Gₓ Gᵧ]ᵀ", latex: "\\nabla f=[G_x\\ G_y]^{T}", meaning: "图像梯度向量" },
+            { expr: "M(x,y) = √(Gₓ² + Gᵧ²)", latex: "M(x,y)=\\sqrt{G_x^2+G_y^2}", meaning: "梯度幅值（边缘强度）" }
           ],
           relations: ["一阶导数", "边缘检测", "拉普拉斯算子"],
           sources: [
@@ -328,7 +328,7 @@ window.KB_CH3 = {
             "MATLAB 函数：histcounts 统计各区间频数（只算不绘图），cumsum 累积求和得 CDF，bar 绘制柱状图。"
           ],
           formulas: [
-            { expr: "sₖ = round( (L−1) · Σ(j=0…k) nⱼ / N )", meaning: "离散直方图均衡化映射；N 为总像素数，L 为灰度级数" }
+            { expr: "sₖ = round( (L−1) · Σ(j=0…k) nⱼ / N )", latex: "s_k=\\operatorname{round}\\!\\left(\\frac{(L-1)\\sum_{j=0}^{k}n_j}{N}\\right)", meaning: "离散直方图均衡化映射；N 为总像素数，L 为灰度级数" }
           ],
           relations: ["直方图均衡化", "图像直方图"],
           sources: [

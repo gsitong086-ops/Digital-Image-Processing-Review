@@ -40,8 +40,8 @@ window.KB_CH4 = {
           id: "c4-2-1", title: "一维 DFT 与 IDFT", level: "掌握",
           definition: "长度为 N 的离散信号 f[n]，其 DFT 在 N 个频率点取值得到离散谱；DFT 以 N 为周期（复指数周期性）。IDFT 由复指数求和性质得到。",
           formulas: [
-            { expr: "F(u) = Σ(n=0…N−1) f[n]·exp(−j2πun/N)", meaning: "一维离散傅里叶变换" },
-            { expr: "f[n] = (1/N) Σ(u=0…N−1) F(u)·exp(j2πun/N)", meaning: "一维逆离散傅里叶变换" }
+            { expr: "F(u) = Σ(n=0…N−1) f[n]·exp(−j2πun/N)", latex: "F(u)=\\sum_{n=0}^{N-1}f[n]\\,e^{-j2\\pi un/N}", meaning: "一维离散傅里叶变换" },
+            { expr: "f[n] = (1/N) Σ(u=0…N−1) F(u)·exp(j2πun/N)", latex: "f[n]=\\frac{1}{N}\\sum_{u=0}^{N-1}F(u)\\,e^{j2\\pi un/N}", meaning: "一维逆离散傅里叶变换" }
           ],
           relations: ["二维 DFT", "循环卷积"],
           sources: [
@@ -57,8 +57,8 @@ window.KB_CH4 = {
             "例：f(x,y)=δ(x) 的变换为垂直于 x 轴的直条；f(x,y)=δ(x−y) 的变换为直线 μ+v=0。"
           ],
           formulas: [
-            { expr: "F(u,v) = Σ(m=0…M−1) Σ(n=0…N−1) f[m,n]·exp(−j2π(mu/M + nv/N))", meaning: "二维离散傅里叶变换" },
-            { expr: "f[m,n] = (1/MN) Σ(u=0…M−1) Σ(v=0…N−1) F(u,v)·exp(j2π(mu/M + nv/N))", meaning: "二维逆 DFT" }
+            { expr: "F(u,v) = Σ(m=0…M−1) Σ(n=0…N−1) f[m,n]·exp(−j2π(mu/M + nv/N))", latex: "F(u,v)=\\sum_{m=0}^{M-1}\\sum_{n=0}^{N-1}f[m,n]\\,e^{-j2\\pi(mu/M+nv/N)}", meaning: "二维离散傅里叶变换" },
+            { expr: "f[m,n] = (1/MN) Σ(u=0…M−1) Σ(v=0…N−1) F(u,v)·exp(j2π(mu/M + nv/N))", latex: "f[m,n]=\\frac{1}{MN}\\sum_{u=0}^{M-1}\\sum_{v=0}^{N-1}F(u,v)\\,e^{j2\\pi(mu/M+nv/N)}", meaning: "二维逆 DFT" }
           ],
           relations: ["一维 DFT", "卷积定理"],
           sources: [
@@ -89,8 +89,8 @@ window.KB_CH4 = {
             "卷积定理：空间域卷积 ↔ 频率域逐元素乘积 G(u,v)=H(u,v)F(u,v)。"
           ],
           formulas: [
-            { expr: "f * h ⟺ F · H", meaning: "卷积定理：空间域卷积对应频域乘积" },
-            { expr: "N ≥ N1 + N2 − 1", meaning: "零填充长度足够时循环卷积等价于线性卷积" }
+            { expr: "f * h ⟺ F · H", latex: "f*h \\Longleftrightarrow F\\cdot H", meaning: "卷积定理：空间域卷积对应频域乘积" },
+            { expr: "N ≥ N1 + N2 − 1", latex: "N\\ge N_1+N_2-1", meaning: "零填充长度足够时循环卷积等价于线性卷积" }
           ],
           relations: ["线性卷积", "循环卷积", "相关与卷积"],
           pitfalls: ["DFT 直接得到的是循环卷积；零填充不足会发生时间混叠，结果不等于线性卷积。"],
@@ -112,7 +112,7 @@ window.KB_CH4 = {
             "空间域与频率域滤波可互相对应：空间域核的傅里叶变换就是频域传递函数。"
           ],
           formulas: [
-            { expr: "G(u,v) = H(u,v) · F(u,v)", meaning: "频域滤波模型" }
+            { expr: "G(u,v) = H(u,v) · F(u,v)", latex: "G(u,v)=H(u,v)\\,F(u,v)", meaning: "频域滤波模型" }
           ],
           relations: ["卷积定理", "空间滤波"],
           sources: [
@@ -134,9 +134,9 @@ window.KB_CH4 = {
             "巴特沃斯低通 BLPF：阶数 n 控制过渡陡度，介于理想与高斯之间；阶数越高越接近理想，振铃越明显。"
           ],
           formulas: [
-            { expr: "D(u,v) = √(u² + v²)", meaning: "频域点到原点的距离" },
-            { expr: "H_Gauss(u,v) = exp(−D²(u,v)/(2D₀²))", meaning: "高斯低通传递函数" },
-            { expr: "H_BLPF(u,v) = 1 / [1 + (D(u,v)/D₀)²ⁿ]", meaning: "巴特沃斯低通（n 阶，截止频率 D₀）" }
+            { expr: "D(u,v) = √(u² + v²)", latex: "D(u,v)=\\sqrt{u^2+v^2}", meaning: "频域点到原点的距离" },
+            { expr: "H_Gauss(u,v) = exp(−D²(u,v)/(2D₀²))", latex: "H_{\\mathrm{Gauss}}(u,v)=\\exp(-D^2(u,v)/(2D_0^2))", meaning: "高斯低通传递函数" },
+            { expr: "H_BLPF(u,v) = 1 / [1 + (D(u,v)/D₀)²ⁿ]", latex: "H_{\\mathrm{BLPF}}(u,v)=\\frac{1}{1+[D(u,v)/D_0]^{2n}}", meaning: "巴特沃斯低通（n 阶，截止频率 D₀）" }
           ],
           relations: ["高通滤波器", "振铃效应"],
           pitfalls: ["理想低通必然伴随振铃；高斯低通振铃最小但模糊最弱；巴特沃斯阶数越高越接近理想。"],
@@ -153,7 +153,7 @@ window.KB_CH4 = {
             "高频强调滤波在高通基础上保留部分低频，再配合直方图均衡化增强。"
           ],
           formulas: [
-            { expr: "H_hp(u,v) = 1 − H_lp(u,v)", meaning: "高通由低通互补得到" }
+            { expr: "H_hp(u,v) = 1 − H_lp(u,v)", latex: "H_{hp}(u,v)=1-H_{lp}(u,v)", meaning: "高通由低通互补得到" }
           ],
           relations: ["低通滤波器", "频域拉普拉斯", "锐化空间滤波"],
           sources: [
@@ -256,7 +256,7 @@ window.KB_CH4 = {
             "陷波只处理一侧会得到复数结果，取实部后出现明暗交替伪影，必须成对处理共轭点。"
           ],
           formulas: [
-            { expr: "H_hp = 1 − H_lp", meaning: "高通（含陷波互补）由低通传递函数反推" }
+            { expr: "H_hp = 1 − H_lp", latex: "H_{hp}=1-H_{lp}", meaning: "高通（含陷波互补）由低通传递函数反推" }
           ],
           relations: ["陷波滤波器", "周期噪声", "振铃效应"],
           pitfalls: ["陷波会同时挖掉该位置上图像本身的频率成分，点多时损伤累积，应优先从采集端消除干扰源。"],
