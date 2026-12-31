@@ -165,7 +165,7 @@ window.KB_TEXTBOOK = [
   "id": "tb-3-5",
   "chapter": "ch3",
   "chapterTitle": "第3章 灰度变换与空间滤波",
-  "title": "33.1 直方图均衡化",
+  "title": "3.3.1 直方图均衡化",
   "page": 102
  },
  {

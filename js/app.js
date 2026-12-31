@@ -16,11 +16,14 @@
   var transcript = window.KB_TRANSCRIPT || { status: "pending", entries: [] };
   var attachments = window.KB_ATTACHMENTS || { pointImages: {}, chapterImages: {}, homeImages: [], pointExamples: {} };
 
+  // 大纲单元号(no)与 Gonzalez 第四版教材原章号的对应：站点第 7 单元对应教材第 9 章，第 8 单元对应教材第 10 章
+  var TEXTBOOK_CH_NO = { ch1: 1, ch2: 2, ch3: 3, ch4: 4, ch5: 5, ch6: 6, ch7: 9, ch8: 10 };
   chapters.forEach(function (ch) {
+    ch.textbookNo = TEXTBOOK_CH_NO[ch.id] || ch.no;
     ch.sections.forEach(function (sec) {
       sec.points.forEach(function (p) {
         p.chapterId = ch.id;
-        p.chapterTitle = "第" + ch.no + "章 " + ch.title;
+        p.chapterTitle = "教材第" + ch.textbookNo + "章 " + ch.title;
         p.sectionTitle = sec.title;
         points.push(p);
       });
@@ -92,7 +95,7 @@
       el.dataset.mathDone = "1";
     });
   }
-  function chapterName(id) { var c = chapters.find(function (x) { return x.id === id; }); return c ? "第" + c.no + "章 " + c.title : id; }
+  function chapterName(id) { var c = chapters.find(function (x) { return x.id === id; }); return c ? "教材第" + c.textbookNo + "章 " + c.title : id; }
   function chapterOfF(f) { return chapterName(f.chapter); }
 
   function setTheme(t) {
@@ -174,7 +177,7 @@
     });
     var chapterGrid = '<div class="chapter-grid">' + chCounts.map(function (x) {
       return '<div class="chapter-card" data-chapter="' + x.ch.id + '">' +
-        '<div class="ch-no">第 ' + x.ch.no + ' 章</div>' +
+        '<div class="ch-no">教材第 ' + x.ch.textbookNo + ' 章</div>' +
         '<div class="ch-name">' + esc(x.ch.title) + "</div>" +
         '<div class="ch-meta">' + x.n + " 个知识点</div></div>";
     }).join("") + "</div>";
@@ -266,7 +269,7 @@
   function renderChapters(v) {
     var ch = chapters.find(function (x) { return x.id === selectedChapter; }) || chapters[0];
     var nav = '<div class="filter-row">' + chapters.map(function (c) {
-      return '<button class="btn" data-ch="' + c.id + '">' + c.no + ". " + esc(c.title) + "</button>";
+      return '<button class="btn" data-ch="' + c.id + '">教材' + c.textbookNo + "章 · " + esc(c.title) + "</button>";
     }).join("") +
       '<label class="filter-check"><input type="checkbox" id="em-filter" ' + (onlyEmphasis ? "checked" : "") + "> 仅看老师强调</label></div>";
 
@@ -278,7 +281,7 @@
     }).join("");
 
     v.innerHTML = nav +
-      '<div class="card"><div class="chapter-head"><h2>第' + ch.no + "章 " + esc(ch.title) + "</h2></div>" +
+      '<div class="card"><div class="chapter-head"><h2>教材第' + ch.textbookNo + "章 " + esc(ch.title) + (ch.textbookNo !== ch.no ? ' <span class="tag">大纲单元 ' + ch.no + "</span>" : "") + "</h2></div>" +
       '<div class="sub">教学目标：' + esc(ch.objective) + "</div>" + renderChapterImages(ch.id) + sections + "</div>";
 
     v.querySelectorAll("[data-ch]").forEach(function (b) {
@@ -395,18 +398,30 @@
     return html + "</div>";
   }
 
+  function renderCompare(c) {
+    if (!c || !c.head || !c.rows) return "";
+    var head = c.head.map(function (h) { return "<th>" + esc(h) + "</th>"; }).join("");
+    var rows = c.rows.map(function (r) { return "<tr>" + r.map(function (x) { return "<td>" + esc(x) + "</td>"; }).join("") + "</tr>"; }).join("");
+    return '<div class="compare-wrap"><div class="block-label">' + esc(c.title || "对比") + "</div>" +
+      '<table class="compare-table"><thead><tr>' + head + "</tr></thead><tbody>" + rows + "</tbody></table></div>";
+  }
+
   function pointCard(p) {
     var stateTag = "";
     if (state.mastered.indexOf(p.id) >= 0) stateTag = '<span class="tag" style="background:#dcfce7;color:#166534">已掌握</span>';
     else if (state.todo.indexOf(p.id) >= 0) stateTag = '<span class="tag" style="background:#fef3c7;color:#b45309">待复习</span>';
     if (state.favorites.indexOf(p.id) >= 0) stateTag += '<span class="tag" style="background:#ede9fe;color:#6d28d9">★ 收藏</span>';
 
-    var def = p.definition ? '<div class="def"><b>定义：</b>' + esc(p.definition) + "</div>" : "";
+    var def = p.definition ? '<div class="def"><b>核心概念：</b>' + esc(p.definition) + "</div>" : "";
+    var principle = p.principle ? '<div class="principle"><div class="block-label">原理详解</div><p>' + esc(p.principle) + "</p></div>" : "";
     var bullets = p.bullets && p.bullets.length ? '<div class="point-bullets"><ul>' + p.bullets.map(function (b) { return "<li>" + esc(b) + "</li>"; }).join("") + "</ul></div>" : "";
     var formulas = (p.formulas || []).map(function (f) {
       return '<div class="formula-line">' + mathBlock(f.latex, f.expr, false) + (f.meaning ? "<br><span class='sub'>" + esc(f.meaning) + "</span>" : "") + "</div>";
     }).join("");
+    var compare = p.compare ? renderCompare(p.compare) : "";
+    var examFocus = p.examFocus && p.examFocus.length ? '<div class="exam-focus"><div class="block-label">考试重点</div><ul>' + p.examFocus.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul></div>" : "";
     var pitfalls = p.pitfalls && p.pitfalls.length ? '<div class="pitfall"><div class="block-label">易错点</div><ul>' + p.pitfalls.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul></div>" : "";
+    var summary = p.summary ? '<div class="summary"><div class="block-label">本节小结</div><p>' + esc(p.summary) + "</p></div>" : "";
     var relations = p.relations && p.relations.length ? "<div class='source-line'>相关：" + p.relations.map(function (r) { return '<span class="rel-chip" data-term="' + esc(r) + '">' + esc(r) + "</span>"; }).join("、") + "</div>" : "";
     var sources = p.sources && p.sources.length ? "<div class='source-line'>来源：" + p.sources.map(function (s) { return esc(s.type) + " · " + esc(s.file) + " " + esc(s.loc || ""); }).join("；") + "</div>" : "";
     var note = state.notes[p.id] ? "<div class='source-line'>笔记：" + esc(state.notes[p.id]) + "</div>" : "";
@@ -414,7 +429,7 @@
     return '<div class="point" data-point="' + p.id + '">' +
       '<div class="point-head"><div class="point-title">' + esc(p.title) + "</div><div>" +
       '<span class="tag level-' + esc(p.level) + '">' + esc(p.level) + "</span>" + stateTag + "</div></div>" +
-      '<div class="point-body">' + def + bullets + formulas + pitfalls + renderExamples(p) + renderTranscriptFor(p) + renderPointImages(p) + renderAnimation(p) + "</div>" + relations + note + sources +
+      '<div class="point-body">' + def + principle + bullets + formulas + compare + examFocus + pitfalls + renderExamples(p) + renderTranscriptFor(p) + renderPointImages(p) + renderAnimation(p) + summary + "</div>" + relations + note + sources +
       '<div class="review-actions">' +
       reviewBtn("收藏", "favorites", p.id) + reviewBtn("标记掌握", "mastered", p.id) + reviewBtn("待复习", "todo", p.id) +
       '<button class="btn" data-note="' + p.id + '">记笔记</button>' +
