@@ -10,6 +10,7 @@ window.KB_CH4 = {
           id: "c4-1-1", title: "傅里叶分析核心思想", level: "了解",
           definition: "任何周期重复的函数都可表示为不同频率正弦、余弦之和，每一项乘以不同系数（傅里叶级数）；非周期函数的推广即傅里叶变换。傅里叶变换的变量是频率（Hz），不是角频率。",
           bullets: ["冲激（δ）具有取样（筛选）性质：∫δ(x−a)g(x)dx = g(a)。"],
+          summary: "周期函数可表示为不同频率正弦、余弦之和（傅里叶级数），非周期函数的推广即傅里叶变换；变换变量是频率；冲激 δ 具有取样（筛选）性质。",
           relations: ["离散傅里叶变换", "卷积定理"],
           sources: [
             { type: "PPT课件", file: "Chapter_04a_Frequency_Filtering_(Fundamentals)v2_中文.pptx", loc: "p4,10" },
@@ -24,6 +25,7 @@ window.KB_CH4 = {
             "在正确取样前提下，连续信号可由样本完美重建；混叠时重建不正确。",
             "图像处理中周期性/近似周期性场景（重叠网格、扫描网点）采样会产生莫尔条纹，是混叠的一种表现。"
           ],
+          summary: "周期信号可分解为不同频率正弦、余弦的叠加，系数由正交积分求得；是频域分析的基础。",
           relations: ["离散傅里叶变换", "空间分辨率"],
           pitfalls: ["混叠是取样不足造成的不可恢复失真；印刷品扫描出现的莫尔条纹即属此类。"],
           sources: [
@@ -43,6 +45,7 @@ window.KB_CH4 = {
             { expr: "F(u) = Σ(n=0…N−1) f[n]·exp(−j2πun/N)", latex: "F(u)=\\sum_{n=0}^{N-1}f[n]\\,e^{-j2\\pi un/N}", meaning: "一维离散傅里叶变换" },
             { expr: "f[n] = (1/N) Σ(u=0…N−1) F(u)·exp(j2πun/N)", latex: "f[n]=\\frac{1}{N}\\sum_{u=0}^{N-1}F(u)\\,e^{j2\\pi un/N}", meaning: "一维逆离散傅里叶变换" }
           ],
+          summary: "长度 N 的离散信号在 N 个频率点得到离散谱；DFT 以 N 为周期，IDFT 由复指数求和性质还原信号。",
           relations: ["二维 DFT", "循环卷积"],
           sources: [
             { type: "PPT课件", file: "Chapter_04a_Frequency_Filtering_(Fundamentals)v2_中文.pptx", loc: "p22–29" },
@@ -60,6 +63,7 @@ window.KB_CH4 = {
             { expr: "F(u,v) = Σ(m=0…M−1) Σ(n=0…N−1) f[m,n]·exp(−j2π(mu/M + nv/N))", latex: "F(u,v)=\\sum_{m=0}^{M-1}\\sum_{n=0}^{N-1}f[m,n]\\,e^{-j2\\pi(mu/M+nv/N)}", meaning: "二维离散傅里叶变换" },
             { expr: "f[m,n] = (1/MN) Σ(u=0…M−1) Σ(v=0…N−1) F(u,v)·exp(j2π(mu/M + nv/N))", latex: "f[m,n]=\\frac{1}{MN}\\sum_{u=0}^{M-1}\\sum_{v=0}^{N-1}F(u,v)\\,e^{j2\\pi(mu/M+nv/N)}", meaning: "二维逆 DFT" }
           ],
+          summary: "一维 DFT 的所有性质在二维都成立；二维 DFT 可分离为两次一维 DFT 计算；可借助 δ 函数的变换理解频谱的几何形态。",
           relations: ["一维 DFT", "卷积定理"],
           sources: [
             { type: "PPT课件", file: "Chapter_04a_Frequency_Filtering_(Fundamentals)v2_中文.pptx", loc: "p41–47,61" },
@@ -74,6 +78,7 @@ window.KB_CH4 = {
             "平移：空间域平移对应频域乘复指数，幅度谱不变。",
             "幅度谱（频谱）反映各分量强度分布，相角反映结构信息。"
           ],
+          summary: "DFT 具有周期性、平移与旋转、对称性、幅相分离等性质；空间域平移只改变相角、幅度谱不变；中心化后直流分量位于谱中心。",
           relations: ["二维 DFT", "频域中心化"],
           sources: [
             { type: "PPT课件", file: "Chapter_04b_Frequency_Filtering_(Application)_中文.pptx", loc: "p8–15" },
@@ -92,6 +97,7 @@ window.KB_CH4 = {
             { expr: "f * h ⟺ F · H", latex: "f*h \\Longleftrightarrow F\\cdot H", meaning: "卷积定理：空间域卷积对应频域乘积" },
             { expr: "N ≥ N1 + N2 − 1", latex: "N\\ge N_1+N_2-1", meaning: "零填充长度足够时循环卷积等价于线性卷积" }
           ],
+          summary: "二维 DFT 可沿行、列各做一次一维 DFT；中心平移使直流分量位于谱图中心。",
           relations: ["线性卷积", "循环卷积", "相关与卷积"],
           pitfalls: ["DFT 直接得到的是循环卷积；零填充不足会发生时间混叠，结果不等于线性卷积。"],
           sources: [
@@ -114,6 +120,7 @@ window.KB_CH4 = {
           formulas: [
             { expr: "G(u,v) = H(u,v) · F(u,v)", latex: "G(u,v)=H(u,v)\\,F(u,v)", meaning: "频域滤波模型" }
           ],
+          summary: "频域滤波三步：计算 DFT 得 F(u,v)，与传递函数 H(u,v) 相乘，再做逆 DFT；模型 G=H·F；零填充是避免循环卷积混叠的重要前提，空间核的傅里叶变换即频域传递函数。",
           relations: ["卷积定理", "空间滤波"],
           sources: [
             { type: "PPT课件", file: "Chapter_04b_Frequency_Filtering_(Application)_中文.pptx", loc: "p16,20–23,26" },
@@ -138,6 +145,7 @@ window.KB_CH4 = {
             { expr: "H_Gauss(u,v) = exp(−D²(u,v)/(2D₀²))", latex: "H_{\\mathrm{Gauss}}(u,v)=\\exp(-D^2(u,v)/(2D_0^2))", meaning: "高斯低通传递函数" },
             { expr: "H_BLPF(u,v) = 1 / [1 + (D(u,v)/D₀)²ⁿ]", latex: "H_{\\mathrm{BLPF}}(u,v)=\\frac{1}{1+[D(u,v)/D_0]^{2n}}", meaning: "巴特沃斯低通（n 阶，截止频率 D₀）" }
           ],
+          summary: "低通保留低频、衰减高频，使图像平滑、去噪并缩小细节；理想、巴特沃斯、高斯低通在振铃与平滑程度上各有权衡。",
           relations: ["高通滤波器", "振铃效应"],
           pitfalls: ["理想低通必然伴随振铃；高斯低通振铃最小但模糊最弱；巴特沃斯阶数越高越接近理想。"],
           sources: [
@@ -155,6 +163,7 @@ window.KB_CH4 = {
           formulas: [
             { expr: "H_hp(u,v) = 1 − H_lp(u,v)", latex: "H_{hp}(u,v)=1-H_{lp}(u,v)", meaning: "高通由低通互补得到" }
           ],
+          summary: "边缘与细小细节对应高频，高通滤波器只让高频通过、去掉低频；高通可由低通互补得到 H_hp=1−H_lp；高频强调滤波保留部分低频后再配合直方图均衡化。",
           relations: ["低通滤波器", "频域拉普拉斯", "锐化空间滤波"],
           sources: [
             { type: "PPT课件", file: "Chapter_04b_Frequency_Filtering_(Application)_中文.pptx", loc: "p42–54" },
@@ -164,6 +173,7 @@ window.KB_CH4 = {
         {
           id: "c4-4-3", title: "频域拉普拉斯", level: "理解",
           definition: "拉普拉斯在频域中对应乘 −(u²+v²)（或对应系数），是高通型锐化；其逆 DFT 结果与空间域拉普拉斯核一致，可用于边缘锐化。",
+          summary: "拉普拉斯在频域对应乘 −(u²+v²)（含比例系数），属高通型锐化；其逆 DFT 结果与空间域拉普拉斯核一致，可用于边缘锐化。",
           relations: ["拉普拉斯算子", "高通滤波器"],
           sources: [
             { type: "PPT课件", file: "Chapter_04b_Frequency_Filtering_(Application)_中文.pptx", loc: "p55–56" },
@@ -177,6 +187,7 @@ window.KB_CH4 = {
             "作用：改善光照不均、压缩动态范围、增强暗部细节。",
             "流程：ln → DFT → H(u,v) 滤波 → IDFT → exp。"
           ],
+          summary: "二阶导数在频域乘 −(u²+v²)，高频增益随频率平方增长；与空域拉普拉斯核等价。",
           relations: ["光照—反射模型", "频率域滤波"],
           pitfalls: ["同态滤波处理的是乘积型模型，先取对数把乘法转加法是关键一步。"],
           sources: [
@@ -187,6 +198,7 @@ window.KB_CH4 = {
         {
           id: "c4-4-5", title: "带阻、带通与陷波滤波器", level: "了解",
           definition: "带阻滤波器拒绝某一频率段；带通滤波器只允许某一频率段通过；陷波滤波器阻挡（或通过）某一中心频率附近的窄带，常用于去除周期噪声的离散频率点。",
+          summary: "带阻拒绝某一频率段，带通只允许某一频段通过，陷波阻挡（或通过）某中心频率附近的窄带；陷波常用于去除周期噪声的离散频率点。",
           relations: ["周期噪声", "图像复原"],
           sources: [
             { type: "PPT课件", file: "Chapter_04b_Frequency_Filtering_(Application)_中文.pptx", loc: "p60–64" },
@@ -202,6 +214,7 @@ window.KB_CH4 = {
           id: "c4-5-1", title: "快速傅里叶变换（FFT）", level: "了解",
           definition: "基于傅里叶的技术之所以流行，得益于 FFT 算法：它把二维 DFT 的计算复杂度从直接计算的 O(N⁴) 降到 O(N²log N²)，使大图像的频域处理在合理时间内完成。",
           bullets: ["FFT 是 DFT 的快速算法，结果与 DFT 相同，只是更快。"],
+          summary: "频域滤波模型 G=H·F，H 为传递函数；频域相乘等价于用对应空间核做卷积。",
           relations: ["二维 DFT", "频率域滤波"],
           pitfalls: ["FFT 不改变 DFT 的数学结果，只降低计算量。"],
           sources: [
@@ -212,6 +225,7 @@ window.KB_CH4 = {
         {
           id: "c4-5-2", title: "空间域与频率域滤波的对应", level: "理解",
           definition: "类似的工作空间域和频域都能完成：空间域滤波更直观，频域滤波在大图像上往往更快；二者通过卷积定理和傅里叶变换一一对应。",
+          summary: "同一工作在空域和频域都能完成：空域更直观，频域在大图像上往往更快；二者通过卷积定理和傅里叶变换一一对应。",
           relations: ["空间滤波", "卷积定理"],
           sources: [
             { type: "PPT课件", file: "Chapter_04b_Frequency_Filtering_(Application)_中文.pptx", loc: "p68" },
@@ -230,6 +244,7 @@ window.KB_CH4 = {
             "判断图像“有没有这种结构”看幅度谱即可；判断结构“在哪”必须靠相位。",
             "矩形某方向尺寸越小，该方向频谱主瓣越宽、条纹越疏。"
           ],
+          summary: "空间平移对应频域乘线性相位因子，幅度谱不变；空间旋转使幅度谱同角度旋转。判断图像“有没有这种结构”看幅度谱，判断结构“在哪”必须靠相位。",
           relations: ["二维 DFT 性质", "傅里叶变换对称性"],
           sources: [
             { type: "实验报告", file: "实验报告_实验3 频率域滤波.docx", loc: "二、矩形函数的频谱" }
@@ -242,6 +257,7 @@ window.KB_CH4 = {
             "频域优势：传递函数可任意设计、计算量与核尺寸无关；代价是全局性强、边界周期延拓需额外处理。",
             "频域算子尺度必须按 M、N 归一，否则整体亮度会偏移。"
           ],
+          summary: "频域拉普拉斯与空域 3×3 核卷积在数学上等价；差异是频域增益随频率平方增长、对噪声更敏感，且 FFT 隐含周期延拓。频域优势是传递函数可任意设计、计算量与核尺寸无关。",
           relations: ["拉普拉斯锐化", "频域低通/高通滤波", "卷积定理"],
           sources: [
             { type: "实验报告", file: "实验报告_实验3 频率域滤波.docx", loc: "五、频率域拉普拉斯锐化" }
@@ -258,6 +274,7 @@ window.KB_CH4 = {
           formulas: [
             { expr: "H_hp = 1 − H_lp", latex: "H_{hp}=1-H_{lp}", meaning: "高通（含陷波互补）由低通传递函数反推" }
           ],
+          summary: "空域卷积定理对应频域相乘；二者通过傅里叶变换一一映射，可按计算量与设计便利选择。",
           relations: ["陷波滤波器", "周期噪声", "振铃效应"],
           pitfalls: ["陷波会同时挖掉该位置上图像本身的频率成分，点多时损伤累积，应优先从采集端消除干扰源。"],
           sources: [
@@ -271,6 +288,7 @@ window.KB_CH4 = {
             "工程判断：核在 30×30 以下用空域；核很大，或传递函数只在频域有解析形式（高斯、巴特沃斯、陷波）时用频域。",
             "大图分块需带 M−1 重叠（overlap-save），否则循环卷积在块边界留下接缝。"
           ],
+          summary: "空域卷积乘加次数约 N²M²，频域经两次 FFT 约 2L²log₂L；小核空域快、大核频域快，实测交叉点约在 50×50 附近；大图分块需带 M−1 重叠（overlap-save）避免块边界接缝。",
           relations: ["卷积定理", "FFT", "空间域与频率域滤波对应"],
           sources: [
             { type: "实验报告", file: "实验报告_实验3 频率域滤波.docx", loc: "八、思考题 2" }
@@ -283,6 +301,7 @@ window.KB_CH4 = {
             "当屏幕栅格空间频率接近或超过传感器奈奎斯特频率时，频谱副本折叠回低频区，形成本不存在的低频条纹，即混叠。",
             "提高采样分辨率、靠近拍摄、采样前加抗混叠低通可减轻摩尔纹；陷波只能消除已经折叠进来的窄带成分。"
           ],
+          summary: "两重周期栅格叠加产生差频，频谱表现为成对亮点；当采样率接近或超过奈奎斯特频率时频谱副本折叠回低频，形成本不存在的低频条纹即混叠；提高采样分辨率、采样前加抗混叠低通可减轻摩尔纹。",
           relations: ["取样、奈奎斯特定理与混叠", "陷波滤波器"],
           sources: [
             { type: "实验报告", file: "实验报告_实验3 频率域滤波.docx", loc: "一、摩尔纹去除；八、思考题 1" }

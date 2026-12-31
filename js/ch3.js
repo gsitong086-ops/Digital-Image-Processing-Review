@@ -13,6 +13,7 @@ window.KB_CH3 = {
             "基本空间域增强形式：g(x,y) = T[f(x,y)]，f 为输入、g 为输出、T 是在 (x,y) 某邻域上定义的算子。",
             "点处理是邻域退化为像素本身的最简单空间域操作：s = T(r)，r 为原始像素值，s 为处理后像素值。"
           ],
+          summary: "增强的目的是让图像更有用；空间域直接操作像素 g(x,y)=T[f(x,y)]，频率域操作傅里叶谱；点处理 s=T(r) 是邻域退化为单像素的最简单空间域操作。",
           relations: ["空间滤波", "频率域滤波"],
           sources: [
             { type: "PPT课件", file: "Chapter_03a_Intensity_Transformations_(Point_Processing)_中文.pptx", loc: "p4,9,12,13" },
@@ -23,6 +24,7 @@ window.KB_CH3 = {
           id: "c3-1-2", title: "图像反转（负片）", level: "掌握",
           definition: "灰度级范围 [0, L−1] 时，反转变换 s = (L−1) − r，可增强嵌入在暗区域中的白色或灰色细节（如钼靶 X 光片）。",
           formulas: [{ expr: "s = L − 1 − r", latex: "s=L-1-r", meaning: "灰度反转，输出值顺序与输入相反" }],
+          summary: "反转变换 s=(L−1)−r 把灰度沿轴镜像反转，用于突出暗背景中的白色或灰色细节；它是单调点运算，不改变直方图形状，只把直方图沿灰度轴翻转。",
           sources: [
             { type: "PPT课件", file: "Chapter_03a_Intensity_Transformations_(Point_Processing)_中文.pptx", loc: "p14–15" },
             { type: "教材", file: "Gonzalez《数字图像处理》第四版", loc: "p92" }
@@ -37,6 +39,7 @@ window.KB_CH3 = {
           formulas: [
             { expr: "s = c · ln(1 + r)", latex: "s=c\\ln(1+r)", meaning: "对数灰度变换；c 为比例常数" }
           ],
+          summary: "对数变换 s=c·log(1+r) 压低高灰度、抬升低灰度，把很宽的输入动态范围压缩到可视范围（如频谱显示）；反对数变换方向相反，二者互为逆变换。",
           relations: ["幂律变换", "频域频谱显示"],
           sources: [
             { type: "PPT课件", file: "Chapter_03a_Intensity_Transformations_(Point_Processing)_中文.pptx", loc: "p20–22" },
@@ -53,6 +56,7 @@ window.KB_CH3 = {
           formulas: [
             { expr: "s = c · r^γ", latex: "s=c\\,r^{\\gamma}", meaning: "幂律（伽马）变换；γ 为伽马指数，c 为比例常数" }
           ],
+          summary: "幂律变换 s=c·r^γ：γ>1 压暗高灰度、γ<1 抬升暗部；用于校正显示非线性、拉伸指定灰度区间。",
           relations: ["对数变换", "伽马校正"],
           pitfalls: ["γ 与 c 的作用不同：c 是幅度缩放，γ 是曲线形状。"],
           sources: [
@@ -63,6 +67,7 @@ window.KB_CH3 = {
         {
           id: "c3-1-5", title: "分段线性变换、阈值化与灰度分层", level: "理解",
           definition: "分段线性变换允许用户自定义折点折线，用于对比度拉伸；阈值化把图像二值化，便于把目标从背景分离（为分割服务）；灰度级分层把特定灰度范围突出显示。",
+          summary: "分段线性折线按用户折点拉伸对比度；阈值化把图像二值化以服务分割；灰度级分层把指定灰度范围突出显示；折点位置按目标灰度分布选择。",
           sources: [
             { type: "PPT课件", file: "Chapter_03a_Intensity_Transformations_(Point_Processing)_中文.pptx", loc: "p16–18,35–37" },
             { type: "教材", file: "Gonzalez《数字图像处理》第四版", loc: "p97" }
@@ -78,6 +83,7 @@ window.KB_CH3 = {
           formulas: [
             { expr: "s = (L − 1) − r", latex: "s=(L-1)-r", meaning: "灰度倒置（负片变换）；L 为灰度级数，8 位图 L=256" }
           ],
+          summary: "本条与 c3-1-2 图像反转是同一条灰度变换 s=L−1−r，仅来源与表述角度不同；反相不改变直方图形状，只将其沿灰度轴镜像，注意不要与对数/幂律的方向混淆。",
           relations: ["对数变换", "幂律（伽马）变换"],
           sources: [
             { type: "教材", file: "Gonzalez《数字图像处理》第四版", loc: "p91" },
@@ -87,6 +93,7 @@ window.KB_CH3 = {
         {
           id: "c3-1-6", title: "位平面分层", level: "了解",
           definition: "按像素值的每一二进位分离图像：高位比特承载大部分重要视觉信息，低位比特包含细微细节；位平面分层对图像压缩有用，可由各位平面重建原图像。",
+          summary: "按像素值的每一二进位分离图像：高位比特承载主要视觉信息，低位比特包含细微细节；位平面分层可用于图像压缩与分析，各位平面可重建原图像。",
           sources: [
             { type: "PPT课件", file: "Chapter_03a_Intensity_Transformations_(Point_Processing)_中文.pptx", loc: "p38–52" },
             { type: "教材", file: "Gonzalez《数字图像处理》第四版", loc: "p98" }
@@ -103,6 +110,7 @@ window.KB_CH3 = {
           bullets: [
             "直方图相同的图像，其灰度分布相似，但空间排布可能完全不同。"
           ],
+          summary: "直方图统计各灰度级的频数或概率，横轴为灰度、纵轴为计数；分布均匀舒展的图像对比度更高；直方图相同的两幅图，灰度分布相似，但空间排布可能完全不同。",
           relations: ["直方图均衡化", "直方图规定化"],
           sources: [
             { type: "PPT课件", file: "Chapter_03b_Intensity_Transformations_(Histogram_Processing)_中文.pptx", loc: "p3–14" },
@@ -141,6 +149,8 @@ window.KB_CH3 = {
             "G(z) 可能不是严格单调，逆映射存在歧义时取与 sₖ 最接近的最小 z 值。",
             "受离散化影响，结果直方图也不会与期望直方图完全相同。"
           ],
+          summary: "规定化把原图映射到指定目标直方图：先分别对原图与目标直方图均衡化，再经 G(z) 的逆映射 z=G⁻¹(s) 连接；离散情形结果不会与目标完全相同，逆映射歧义时取最接近的最小 z。",
+          examFocus: ["规定化仅需掌握原理与基本流程，不要求全步骤计算（录音 t-010）。"],
           relations: ["直方图均衡化"],
           sources: [
             { type: "PPT课件", file: "Chapter_03b_Intensity_Transformations_(Histogram_Processing)_中文.pptx", loc: "p34–46" },
@@ -150,6 +160,7 @@ window.KB_CH3 = {
         {
           id: "c3-2-4", title: "局部直方图处理", level: "了解",
           definition: "在像素的小邻域内做直方图处理，可揭示接近图像主体尺寸的小结构；全局均衡化可能放大平滑区域噪声，局部处理可弥补这一不足。",
+          summary: "在像素的小邻域内做直方图处理，可揭示与主体尺寸相近的小结构；用于弥补全局均衡化可能放大平滑区域噪声的不足。",
           sources: [
             { type: "PPT课件", file: "Chapter_03b_Intensity_Transformations_(Histogram_Processing)_中文.pptx", loc: "p47" },
             { type: "教材", file: "Gonzalez《数字图像处理》第四版", loc: "p112" }
@@ -167,6 +178,7 @@ window.KB_CH3 = {
             "3×3 滤波：输出 = Σ(核系数 × 对应像素)，对每个像素重复。",
             "中值：一组数排序后的中点值；对脉冲噪声（椒盐噪声）常比平均效果好，且能更好保持边缘。"
           ],
+          summary: "空间滤波把核滑过图像，在每个位置把核系数与对应像素相乘求和；取邻域最小、最大、中值也是邻域运算；中值对脉冲噪声效果好且更能保持边缘。",
           relations: ["平滑滤波器", "锐化滤波器", "相关与卷积"],
           sources: [
             { type: "PPT课件", file: "Chapter_03c_Spatial_Filtering-2_中文.pptx", loc: "p3–7" },
@@ -211,6 +223,7 @@ window.KB_CH3 = {
         {
           id: "c3-3-3", title: "图像边缘的处理方式", level: "了解",
           definition: "在图像边缘缺少像素构成邻域，常见处理：省略缺失像素；用全白/全黑填充；复制边缘像素；截断图像；允许像素在图像四周环绕（循环卷积式，可能产生伪影）。",
+          summary: "图像边缘缺少像素时可省略、补白/补黑、复制边缘像素、截断图像或循环环绕；补零易在四周产生暗边和伪影，复制与镜像边界更自然。",
           sources: [
             { type: "PPT课件", file: "Chapter_03c_Spatial_Filtering-2_中文.pptx", loc: "p19–21" }
           ]
@@ -222,6 +235,7 @@ window.KB_CH3 = {
             "卷积 = 核翻转 + 滑动相乘求和；这是卷积与相关的唯一微妙区别。",
             "线性空间滤波在原理上对应卷积；工程中核对称时常可直接按相关实现。"
           ],
+          summary: "相关核不翻转直接点积，卷积先把核旋转 180° 再点积；二者是空间滤波的基础运算，对称核结果相同。",
           relations: ["空间滤波", "二维卷积", "循环卷积"],
           pitfalls: ["卷积必须先翻转核，相关不翻转；判断二者区别看核是否关于原点对称。"],
           sources: [
@@ -237,6 +251,7 @@ window.KB_CH3 = {
             "二阶导数：同时考虑当前值前后两侧的值；在斜坡边缘过零点，产生符号相反的双重响应。",
             "一阶导数通常产生较粗的边缘；二阶导数对细线等小细节响应更强，对灰度阶跃产生双重响应（便于检测过零点）。"
           ],
+          summary: "二维核可分解为列向量与行向量外积，把二维乘加降为两次一维滤波，减少每像素乘法次数。",
           relations: ["拉普拉斯算子", "梯度", "Sobel 算子"],
           pitfalls: ["一阶导数响应斜坡，二阶导数响应斜坡的起止点；边缘粗细不同。"],
           sources: [
@@ -276,6 +291,7 @@ window.KB_CH3 = {
             { expr: "g_mask = f − b", latex: "g_{\\text{mask}}=f-b", meaning: "非锐化掩模（原图减模糊图）" },
             { expr: "g = f + k · g_mask", latex: "g=f+k\\,g_{\\text{mask}}", meaning: "反锐化掩模；k>1 为高提升滤波" }
           ],
+          summary: "反锐化掩模：掩模 g_mask=f−Blur{f}，再 g=f+k·g_mask；k=1 为反锐化掩模，k>1 称为高提升滤波，放大掩模的锐化作用。",
           relations: ["平滑滤波器", "锐化滤波器"],
           sources: [
             { type: "PPT课件", file: "Chapter_03c_Spatial_Filtering-2_中文.pptx", loc: "p51–53" },
@@ -307,6 +323,7 @@ window.KB_CH3 = {
         {
           id: "c3-3-9", title: "组合空间增强方法", level: "了解",
           definition: "成功的图像增强通常组合一系列技术：先做拉普拉斯/Sobel 锐化，再用平滑掩模、掩模乘积、叠加与幂律变换等分步得到最终效果，而非单一操作完成。",
+          summary: "成功的增强通常组合锐化、平滑掩模、掩模乘积、叠加与幂律变换等多步完成；单一操作难以同时做到去噪与保边。",
           sources: [
             { type: "PPT课件", file: "Chapter_03c_Spatial_Filtering-2_中文.pptx", loc: "p65–69" },
             { type: "教材", file: "Gonzalez《数字图像处理》第四版", loc: "p143" }
@@ -324,6 +341,7 @@ window.KB_CH3 = {
             "减法恢复条件：两幅混合图除待分离的目标分量外，其余灰度必须一致，相减后才能把目标分量恢复出来。",
             "加法平均去噪的前提是参与图像严格配准、噪声零均值且不相关。"
           ],
+          summary: "加法用于多幅含噪图像平均去噪或叠加掩模；减法做背景相减、差分检测运动或变化；相乘用掩膜保留感兴趣区域、其余置零。减法恢复条件是两幅图除目标分量外灰度一致。",
           relations: ["空间域增强", "K 幅图像平均去噪"],
           sources: [
             { type: "实验报告", file: "实验报告_实验1 灰度变换与空间滤波.docx", loc: "一、点运算；二、代数运算" }
@@ -336,6 +354,7 @@ window.KB_CH3 = {
             "比例缩放保持形状，非比例缩放会把矩形拉成不同长宽比的图形。",
             "几何畸变需通过几何变换校正恢复；插值方法越简单，锯齿与块效应越明显。"
           ],
+          summary: "比例缩放保持形状，非比例缩放改变长宽比且不可复原原几何形状；整倍角旋转落在网格上无失真，非整倍角需内插，内插方法越简单锯齿与块效应越明显。",
           relations: ["几何校正", "灰度插值"],
           sources: [
             { type: "实验报告", file: "实验报告_实验1 灰度变换与空间滤波.docx", loc: "三、缩放；四、旋转" }
@@ -348,6 +367,7 @@ window.KB_CH3 = {
             "σ 越大、核越大，高频细节丢失越多、模糊程度越高。",
             "高斯系数之和应归一化为 1，否则平滑后整体亮度会偏移。"
           ],
+          summary: "高斯核中心权重大、随距离衰减较快，过渡自然、振铃弱，σ 决定核尺寸；盒式核等权、过渡生硬；达到同等平滑程度盒式核通常需更大尺寸，且核系数必须归一化为 1。",
           relations: ["均值/高斯平滑", "低通滤波器"],
           sources: [
             { type: "实验报告", file: "实验报告_实验2 空间滤波.docx", loc: "一、高斯滤波" }
@@ -363,6 +383,7 @@ window.KB_CH3 = {
           formulas: [
             { expr: "sₖ = round( (L−1) · Σ(j=0…k) nⱼ / N )", latex: "s_k=\\operatorname{round}\\!\\left(\\frac{(L-1)\\sum_{j=0}^{k}n_j}{N}\\right)", meaning: "离散直方图均衡化映射；N 为总像素数，L 为灰度级数" }
           ],
+          summary: "手工均衡化四步：统计频数 nₖ → 算概率 p(k)=nₖ/N → 累加得 CDF → 按 s=round((L−1)·CDF) 映射；本例映射 0→1、1→1、2→3、3→4、4→5、5→6、6→7、7→7；MATLAB 用 histcounts 频数、cumsum 累积、bar 绘图。",
           relations: ["直方图均衡化", "图像直方图"],
           sources: [
             { type: "实验报告", file: "实验报告_实验2 空间滤波.docx", loc: "五、直方图均衡化" }
@@ -375,6 +396,7 @@ window.KB_CH3 = {
             "阈值选择（归属第 8 章阈值分割，见 c8-3-1 / c8-3-3）：固定阈值适合光照恒定、光源可控场景；Otsu 适合背景与目标可分但光照有波动的场景；局部（分块）阈值适合光照不均、有反光的场景。",
             "拉普拉斯对孤立点、细线敏感并产生双边缘响应，Sobel 对边缘方向敏感，二者可互补。"
           ],
+          summary: "平滑去噪、锐化提边缘常按噪声类型与目标组合选用滤波器；单一核难以兼顾去噪与保边。",
           relations: ["拉普拉斯锐化", "Sobel 边缘检测", "中值滤波器"],
           pitfalls: ["相减/锐化前不要对拉普拉斯图像先归一化，否则差值图像会近乎黑色。"],
           sources: [
