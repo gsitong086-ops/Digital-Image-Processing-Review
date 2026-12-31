@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 236" font-family="'Microsoft YaHei','PingFang SC',system-ui,sans-serif">
+  <rect x="0" y="0" width="420" height="236" fill="#f7f9fd"/>
+  <text x="210" y="24" text-anchor="middle" font-size="13" font-weight="700" fill="#1c2433">常见边缘算子核与响应方向对比（自绘示意图）</text>
+
+  <!-- Sobel x -->
+  <text x="75" y="54" text-anchor="middle" font-size="12" font-weight="700" fill="#1c2433">Sobel 水平核 Gx</text>
+  <g transform="translate(45,64)" font-size="11" fill="#333">
+    <g fill="#eef3fb" stroke="#9fb0c9"><rect x="0" y="0" width="20" height="20"/><rect x="22" y="0" width="20" height="20"/><rect x="44" y="0" width="20" height="20"/>
+    <rect x="0" y="22" width="20" height="20"/><rect x="22" y="22" width="20" height="20"/><rect x="44" y="22" width="20" height="20"/>
+    <rect x="0" y="44" width="20" height="20"/><rect x="22" y="44" width="20" height="20"/><rect x="44" y="44" width="20" height="20"/></g>
+    <text x="10" y="14" text-anchor="middle">-1</text><text x="32" y="14" text-anchor="middle">0</text><text x="54" y="14" text-anchor="middle">1</text>
+    <text x="10" y="36" text-anchor="middle">-2</text><text x="32" y="36" text-anchor="middle">0</text><text x="54" y="36" text-anchor="middle">2</text>
+    <text x="10" y="58" text-anchor="middle">-1</text><text x="32" y="58" text-anchor="middle">0</text><text x="54" y="58" text-anchor="middle">1</text>
+  </g>
+  <text x="75" y="150" text-anchor="middle" font-size="10.5" fill="#566178">对垂直边缘（竖向突变）敏感</text>
+  <text x="75" y="168" text-anchor="middle" font-size="10.5" fill="#566178">响应沿水平方向变化率</text>
+
+  <!-- Sobel y -->
+  <text x="210" y="54" text-anchor="middle" font-size="12" font-weight="700" fill="#1c2433">Sobel 垂直核 Gy</text>
+  <g transform="translate(180,64)" font-size="11" fill="#333">
+    <g fill="#eef3fb" stroke="#9fb0c9"><rect x="0" y="0" width="20" height="20"/><rect x="22" y="0" width="20" height="20"/><rect x="44" y="0" width="20" height="20"/>
+    <rect x="0" y="22" width="20" height="20"/><rect x="22" y="22" width="20" height="20"/><rect x="44" y="22" width="20" height="20"/>
+    <rect x="0" y="44" width="20" height="20"/><rect x="22" y="44" width="20" height="20"/><rect x="44" y="44" width="20" height="20"/></g>
+    <text x="10" y="14" text-anchor="middle">-1</text><text x="32" y="14" text-anchor="middle">-2</text><text x="54" y="14" text-anchor="middle">-1</text>
+    <text x="10" y="36" text-anchor="middle">0</text><text x="32" y="36" text-anchor="middle">0</text><text x="54" y="36" text-anchor="middle">0</text>
+    <text x="10" y="58" text-anchor="middle">1</text><text x="32" y="58" text-anchor="middle">2</text><text x="54" y="58" text-anchor="middle">1</text>
+  </g>
+  <text x="210" y="150" text-anchor="middle" font-size="10.5" fill="#566178">对水平边缘（横向突变）敏感</text>
+  <text x="210" y="168" text-anchor="middle" font-size="10.5" fill="#566178">响应沿垂直方向变化率</text>
+
+  <!-- Laplace -->
+  <text x="345" y="54" text-anchor="middle" font-size="12" font-weight="700" fill="#1c2433">Laplace 二阶</text>
+  <g transform="translate(315,64)" font-size="11" fill="#333">
+    <g fill="#eef3fb" stroke="#9fb0c9"><rect x="0" y="0" width="20" height="20"/><rect x="22" y="0" width="20" height="20"/><rect x="44" y="0" width="20" height="20"/>
+    <rect x="0" y="22" width="20" height="20"/><rect x="22" y="22" width="20" height="20"/><rect x="44" y="22" width="20" height="20"/>
+    <rect x="0" y="44" width="20" height="20"/><rect x="22" y="44" width="20" height="20"/><rect x="44" y="44" width="20" height="20"/></g>
+    <text x="10" y="14" text-anchor="middle">0</text><text x="32" y="14" text-anchor="middle">1</text><text x="54" y="14" text-anchor="middle">0</text>
+    <text x="10" y="36" text-anchor="middle">1</text><text x="32" y="36" text-anchor="middle">-4</text><text x="54" y="36" text-anchor="middle">1</text>
+    <text x="10" y="58" text-anchor="middle">0</text><text x="32" y="58" text-anchor="middle">1</text><text x="54" y="58" text-anchor="middle">0</text>
+  </g>
+  <text x="345" y="150" text-anchor="middle" font-size="10.5" fill="#566178">各向同性，不区分方向</text>
+  <text x="345" y="168" text-anchor="middle" font-size="10.5" fill="#566178">过渡带两侧过零，对噪声敏感</text>
+
+  <text x="210" y="206" text-anchor="middle" font-size="11" fill="#566178">一阶梯度取 Gx、Gy 合成幅值 |∇G|=√(Gx²+Gy²)；二阶拉普拉斯定位边缘位置（过零点）</text>
+  <text x="210" y="224" text-anchor="middle" font-size="10" fill="#888">自绘示意图，核系数为常见离散形式，具体教材版本系数以课件原件为准</text>
+</svg>

@@ -341,9 +341,9 @@
     if (type === "conv" || type === "morph") {
       for (var r = 0; r <= R - k; r++) for (var c = 0; c <= C - k; c++) positions.push([r, c]);
     }
-    var total = type === "hist-eq" ? a.hist.length : type === "levels" ? a.steps.length : positions.length;
+    var total = type === "hist-eq" ? a.hist.length : type === "levels" ? a.steps.length : type === "dilate" ? a.dilateSteps.length : positions.length;
     var stage = renderAnimStage(a, type);
-    var store = { type: type, positions: positions, matrix: a.matrix, hist: a.hist, levels: a.steps, stages: a.stages };
+    var store = { type: type, positions: positions, matrix: a.matrix, hist: a.hist, levels: a.steps, stages: a.stages, dilateSteps: a.dilateSteps };
     return '<div class="anim" data-anim="' + p.id + '" data-type="' + type + '" data-state=\'' + esc(JSON.stringify(store)) + "'>" +
       '<div class="anim-head"><span class="anim-title">' + esc(a.title) + '</span><span class="anim-note">' + esc(a.note) + "</span></div>" +
       stage +
@@ -377,6 +377,10 @@
         '<div class="anim-kc">1</div><div class="anim-kc">1</div><div class="anim-kc">1</div>' +
         '<div class="anim-kc">1</div><div class="anim-kc">1</div><div class="anim-kc">1</div>' +
         '<div class="anim-kc">1</div><div class="anim-kc">1</div><div class="anim-kc">1</div></div></div></div>';
+    }
+    if (type === "dilate") {
+      return '<div class="anim-stage">' + grid +
+        '<div class="anim-side"><div class="anim-stage-label" data-dilate-label></div></div></div>';
     }
     // levels：量化灰度阵列
     return '<div class="anim-stage">' + grid + '<div class="anim-side"><div class="anim-stage-label" data-level-label></div></div></div>';
@@ -856,7 +860,7 @@
   function bindAnimations(root) {
     root.querySelectorAll(".anim").forEach(function (anim) {
       var st = JSON.parse(anim.dataset.state);
-      var total = st.type === "hist-eq" ? st.hist.length : st.type === "levels" ? st.levels.length : st.positions.length;
+      var total = st.type === "hist-eq" ? st.hist.length : st.type === "levels" ? st.levels.length : st.type === "dilate" ? st.dilateSteps.length : st.positions.length;
       var stepEl = anim.querySelector(".anim-step");
       var playBtn = anim.querySelector("[data-anim-play]");
       var timer = null;
@@ -894,11 +898,23 @@
         var lab = anim.querySelector("[data-stage-label]");
         if (lab) lab.textContent = st.stages[idx];
       }
+      function paintDilate(idx) {
+        var step = st.dilateSteps[idx];
+        anim.querySelectorAll(".anim-cell").forEach(function (cell) {
+          var r = +cell.dataset.r, c = +cell.dataset.c;
+          var v = step[r][c];
+          cell.textContent = v;
+          if (v === 1) cell.classList.add("anim-hl"); else cell.classList.remove("anim-hl");
+        });
+        var lab = anim.querySelector("[data-dilate-label]");
+        if (lab) lab.textContent = "步骤 " + idx + "：" + (idx === 0 ? "种子点" : idx === 1 ? "外扩一圈" : "加厚成块");
+      }
       function paint(idx) {
         stepEl.textContent = "步骤 " + idx + " / " + total;
         if (st.type === "conv" || st.type === "morph") paintNeighbors(idx);
         else if (st.type === "levels") paintLevels(idx);
         else if (st.type === "hist-eq") paintHist(idx);
+        else if (st.type === "dilate") paintDilate(idx);
       }
       anim.querySelector("[data-anim-next]").onclick = function () { stop(); step = Math.min(total, step + 1); paint(step); };
       anim.querySelector("[data-anim-prev]").onclick = function () { stop(); step = Math.max(0, step - 1); paint(step); };
