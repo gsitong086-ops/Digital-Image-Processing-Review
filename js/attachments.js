@@ -67,9 +67,9 @@ window.KB_ATTACHMENTS = {
     { tag: "140206 录音", src: "assets/img/wb-140206-overview.jpg", caption: "140206 录音考点总览框图（基础概念 / 公式计算 / 方法应用 + 考试规则，原始录音画板）" },
     { tag: "144607 录音", src: "assets/img/wb-144607-overview.jpg", caption: "144607 录音考点总览框图（噪声模型 / 均值滤波 / 排序与自适应滤波 / 计算题，原始录音画板）" }
   ],
-  // 首页·八章知识体系：自绘矢量辅助示意图（非原始录音导图，仅供体系速览）
+  // 首页·课程知识体系速览：按大纲教学单元自绘的辅助分类图（非教材完整目录，非原始录音导图）
   homeImages: [
-    { src: "assets/svg/hero-overview.svg", caption: "八章知识体系自绘辅助示意图（非原始录音导图，仅供体系速览）" }
+    { src: "assets/svg/hero-overview.svg", caption: "课程知识体系速览（按大纲教学单元划分，标注对应教材章号；辅助分类，非教材目录）" }
   ],
   // 挂载到知识点卡片的分步动画（纯 HTML/JS 演示，矩阵为示意值，非教材原题）
   pointAnimations: {

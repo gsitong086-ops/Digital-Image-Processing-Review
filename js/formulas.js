@@ -92,11 +92,11 @@ window.KB_FORMULAS = [
   },
   {
     id: "f-dft2", name: "二维 DFT / IDFT", chapter: "ch4",
-    expr: "F(u,v) = ΣΣ f[m,n]·exp(−j2π(mu/M + nv/N))；f[m,n] = (1/MN) ΣΣ F(u,v)·exp(j2π(mu/M + nv/N))",
-    latex: "F(u,v)=\\sum_{m=0}^{M-1}\\sum_{n=0}^{N-1}f[m,n]\\,e^{-j2\\pi(mu/M+nv/N)};\\quad f[m,n]=\\frac{1}{MN}\\sum_{u=0}^{M-1}\\sum_{v=0}^{N-1}F(u,v)\\,e^{j2\\pi(mu/M+nv/N)}",
-    symbols: [{ s: "M×N", m: "图像尺寸" }, { s: "f[m,n]", m: "输入图像" }, { s: "F(u,v)", m: "二维谱" }],
-    meaning: "二维图像与其傅里叶谱的变换对，可分离为两次一维 DFT。",
-    source: [{ type: "教材", file: "Gonzalez《数字图像处理》第四版", loc: "p178" }]
+    expr: "F(u,v) = Σ_{x=0}^{M-1} Σ_{y=0}^{N-1} f(x,y)·exp(−j2π(ux/M+vy/N))；f(x,y) = (1/MN) Σ_{u=0}^{M-1} Σ_{v=0}^{N-1} F(u,v)·exp(j2π(ux/M+vy/N))",
+    latex: "\\begin{aligned}\nF(u,v)&=\\sum_{x=0}^{M-1}\\sum_{y=0}^{N-1}f(x,y)\\,e^{-j2\\pi\\left(\\frac{ux}{M}+\\frac{vy}{N}\\right)}\\\\f(x,y)&=\\frac{1}{MN}\\sum_{u=0}^{M-1}\\sum_{v=0}^{N-1}F(u,v)\\,e^{j2\\pi\\left(\\frac{ux}{M}+\\frac{vy}{N}\\right)}\\end{aligned}",
+    symbols: [{ s: "M×N", m: "图像尺寸（M 行、N 列）" }, { s: "f(x,y)", m: "空间域输入图像，x=0…M−1，y=0…N−1" }, { s: "F(u,v)", m: "二维傅里叶谱，u=0…M−1，v=0…N−1" }, { s: "1/MN", m: "IDFT 归一化因子（教材约定放在逆变换一侧）" }],
+    meaning: "二维图像与其傅里叶谱的变换对，可分离为两次一维 DFT；DFT 取负指数、IDFT 取正指数，IDFT 含 1/MN 归一化因子。",
+    source: [{ type: "教材", file: "Gonzalez《数字图像处理》第四版", loc: "p163 式(4.67)(4.68)" }]
   },
   {
     id: "f-conv", name: "卷积定理", chapter: "ch4",
@@ -164,11 +164,11 @@ window.KB_FORMULAS = [
   },
   {
     id: "f-wiener", name: "维纳滤波（MMSE）", chapter: "ch5",
-    expr: "H_W = H* / [|H|² + S_ηη/S_ff]；F̂ = H_W · G",
-    latex: "H_W=\\frac{H^*}{|H|^2+S_{\\eta\\eta}/S_{ff}};\\quad \\hat{F}=H_W\\cdot G",
-    symbols: [{ s: "H*", m: "H 的共轭" }, { s: "S_ff", m: "图像功率谱" }, { s: "S_ηη", m: "噪声功率谱" }],
-    meaning: "最小均方误差复原；兼顾图像与噪声统计特性。",
-    source: [{ type: "教材", file: "Gonzalez《数字图像处理》第四版", loc: "p264" }]
+    expr: "H_W(u,v) = H*(u,v) / [ |H(u,v)|² + S_η(u,v)/S_f(u,v) ]；F̂(u,v) = H_W(u,v)·G(u,v)",
+    latex: "\\begin{aligned}\nH_W(u,v)&=\\frac{H^{*}(u,v)}{|H(u,v)|^{2}+\\dfrac{S_{\\eta}(u,v)}{S_{f}(u,v)}}\\\\\\widehat{F}(u,v)&=H_W(u,v)\\,G(u,v)\\end{aligned}",
+    symbols: [{ s: "H(u,v)", m: "退化传递函数（空间退化的傅里叶变换）" }, { s: "H*(u,v)", m: "H(u,v) 的复共轭" }, { s: "S_η(u,v)", m: "噪声功率谱，S_η=|N(u,v)|²" }, { s: "S_f(u,v)", m: "未退化原始图像功率谱，S_f=|F(u,v)|²" }, { s: "G(u,v)", m: "退化且含噪图像的傅里叶变换" }, { s: "H_W(u,v)", m: "维纳（最小均方误差）滤波器" }, { s: "F̂(u,v)", m: "复原图像的傅里叶谱，再经 IDFT 得到复原图" }],
+    meaning: "最小均方误差复原；噪声为零时 S_η=0，维纳滤波退化为逆滤波。滤波器在频域使复原结果与原图的均方误差最小。",
+    source: [{ type: "教材", file: "Gonzalez《数字图像处理》第四版", loc: "p249 式(5.81)" }]
   },
   {
     id: "f-ramp", name: "滤波反投影斜坡滤波", chapter: "ch5",

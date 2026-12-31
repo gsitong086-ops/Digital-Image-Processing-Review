@@ -52,9 +52,15 @@
   var transcriptHighlights = transcriptEntries.filter(function (e) { return e.type === "highlight"; });
 
   // ---------- 本地状态 ----------
-  var defaultQuizState = { records: {}, wrong: [], stats: { total: 0, correct: 0 }, lastTime: "" };
+  function blankRate() { return { total: 0, correct: 0 }; }
+  var defaultQuizState = { records: {}, wrong: [], stats: { total: 0, correct: 0, byChapter: {}, byType: {} }, lastTime: "" };
   var defaultState = { favorites: [], mastered: [], todo: [], notes: {}, wrong: [], recent: [], theme: "light", quiz: JSON.parse(JSON.stringify(defaultQuizState)) };
   var state = loadState();
+
+  // 动画定时器统一登记：视图重渲染前全部清除，避免旧实例残留、多实例并存
+  var activeTimers = [];
+  function clearActiveTimers() { activeTimers.forEach(function (t) { try { clearInterval(t); } catch (e) {} }); activeTimers = []; }
+  function regTimer(t) { activeTimers.push(t); return t; }
 
   function normalizeQuiz(q) {
     if (!q || typeof q !== "object") q = {};
@@ -63,11 +69,12 @@
     q.stats = q.stats && typeof q.stats === "object" ? q.stats : { total: 0, correct: 0 };
     q.stats.total = q.stats.total || 0;
     q.stats.correct = q.stats.correct || 0;
+    q.stats.byChapter = q.stats.byChapter && typeof q.stats.byChapter === "object" ? q.stats.byChapter : {};
+    q.stats.byType = q.stats.byType && typeof q.stats.byType === "object" ? q.stats.byType : {};
     q.lastTime = q.lastTime || "";
     return q;
   }
-  function loadState() {
-    try {
+  function loadState() {    try {
       var raw = localStorage.getItem(LS_KEY);
       if (raw) {
         var merged = Object.assign({}, defaultState, JSON.parse(raw));
@@ -112,6 +119,8 @@
     });
   }
   function chapterName(id) { var c = chapters.find(function (x) { return x.id === id; }); return c ? "教材第" + c.textbookNo + "章 " + c.title : id; }
+  // 纯文本标签：默认用教材章号；当大纲单元号与教材章号不一致时括注单元号，避免把教学单元误读为教材章节
+  function chLabel(c) { var t = "教材第" + c.textbookNo + "章 " + c.title; if (c.no !== c.textbookNo) t += "（大纲单元" + c.no + "）"; return t; }
   function chapterOfF(f) { return chapterName(f.chapter); }
 
   function setTheme(t) {
@@ -152,6 +161,7 @@
 
   // ---------- 渲染分发 ----------
   function render() {
+    clearActiveTimers();
     var v = byId("view");
     if (currentView === "home") renderHome(v);
     else if (currentView === "chapters") renderChapters(v);
@@ -193,9 +203,10 @@
       return { ch: c, n: n };
     });
     var chapterGrid = '<div class="chapter-grid">' + chCounts.map(function (x) {
+      var unitTag = x.ch.no !== x.ch.textbookNo ? '<span class="tag">大纲单元 ' + x.ch.no + "</span>" : "";
       return '<div class="chapter-card" data-chapter="' + x.ch.id + '">' +
         '<div class="ch-no">教材第 ' + x.ch.textbookNo + ' 章</div>' +
-        '<div class="ch-name">' + esc(x.ch.title) + "</div>" +
+        '<div class="ch-name">' + esc(x.ch.title) + " " + unitTag + "</div>" +
         '<div class="ch-meta">' + x.n + " 个知识点</div></div>";
     }).join("") + "</div>";
 
@@ -210,7 +221,9 @@
       statCard("章节总数", chapters.length) + statCard("知识点总数", points.length) + statCard("公式总数", formulas.length) +
       statCard("算法专题", algorithms.length) + statCard("已掌握", mastered) + statCard("待复习", todo) +
       "</div>" +
-      '<div class="card" style="margin-top:16px"><h3>八章知识体系</h3>' + diagramHtml + chapterGrid + "</div>" +
+      '<div class="card" style="margin-top:16px"><h3>课程知识体系速览</h3>' +
+      '<div class="sub" style="margin:2px 0 10px">本站按课程教学大纲的 8 个教学单元组织，对应 Gonzalez《数字图像处理》第四版教材第 1–6、9、10 章；教材第 7 章（小波）、第 8 章（压缩编码）、第 11 章（特征提取）、第 12 章（神经网络）不在本课程大纲范围。下图为辅助分类速览，不是教材完整目录。</div>' +
+      diagramHtml + chapterGrid + "</div>" +
       '<div class="grid cols-2" style="margin-top:16px">' +
       '<div class="card"><h3>最近查看</h3>' +
       (recentItems.length ? recentItems.map(pointMini).join("") : '<div class="empty">暂无记录，点击知识点后会出现在这里。</div>') +
@@ -359,7 +372,7 @@
     if (type === "conv" || type === "morph") {
       for (var r = 0; r <= R - k; r++) for (var c = 0; c <= C - k; c++) positions.push([r, c]);
     }
-    var total = type === "hist-eq" ? a.hist.length : type === "levels" ? a.steps.length : type === "dilate" ? a.dilateSteps.length : positions.length;
+    var total = (type === "hist-eq" ? a.hist.length : type === "levels" ? a.steps.length : type === "dilate" ? a.dilateSteps.length : positions.length) - 1;
     var stage = renderAnimStage(a, type);
     var store = { type: type, positions: positions, matrix: a.matrix, hist: a.hist, levels: a.steps, stages: a.stages, dilateSteps: a.dilateSteps };
     return '<div class="anim" data-anim="' + p.id + '" data-type="' + type + '" data-state=\'' + esc(JSON.stringify(store)) + "'>" +
@@ -470,7 +483,7 @@
   // ---------- 公式速查 ----------
   function renderFormulas(v) {
     v.innerHTML = '<div class="filter-row"><select id="f-filter"><option value="">全部章节</option>' +
-      chapters.map(function (c) { return "<option value='" + c.id + "'>第" + c.no + "章 " + esc(c.title) + "</option>"; }).join("") +
+      chapters.map(function (c) { return "<option value='" + c.id + "'>" + esc(chLabel(c)) + "</option>"; }).join("") +
       "</select><span class='sub'>共 " + formulas.length + " 条公式，按章节分组；点击章节标签可跳到对应章节。</span></div><div id='f-list'></div>";
     var list = byId("f-list");
     function draw() {
@@ -491,7 +504,7 @@
             '<div class="expr-wrap">' + mathBlock(f.latex, f.expr, true) + "</div>" + syms +
             '<div class="sub">' + esc(f.meaning) + "</div>" + cond + src + "</div>";
         }).join("");
-        return '<div class="section-block"><h3>第' + g.c.no + "章 " + esc(g.c.title) + "</h3><div class='grid cols-2'>" + cards + "</div></div>";
+        return '<div class="section-block"><h3>' + esc(chLabel(g.c)) + "</h3><div class='grid cols-2'>" + cards + "</div></div>";
       }).join("") || '<div class="empty">该章节暂无公式。</div>';
       list.querySelectorAll("[data-fchapter]").forEach(function (el) {
         el.onclick = function () { selectedChapter = el.dataset.fchapter; switchView("chapters"); };
@@ -639,7 +652,7 @@
   function renderCheat(v) {
     var core = chapters.map(function (c) {
       var titles = c.sections.map(function (s) { return s.title; }).join("、");
-      return "<li><b>第" + c.no + "章 " + esc(c.title) + "</b>：" + esc(titles) + "</li>";
+      return "<li><b>" + esc(chLabel(c)) + "</b>：" + esc(titles) + "</li>";
     }).join("");
 
     var keyIds = ["f-invert", "f-log", "f-power", "f-heq", "f-lap", "f-grad", "f-dft2", "f-conv", "f-filt", "f-glpf", "f-wiener", "f-erode", "f-dilate", "f-open", "f-close", "f-tophat"];
@@ -676,7 +689,7 @@
     var byChapter = chapters.map(function (c) {
       var ps = points.filter(function (p) { return p.chapterId === c.id; });
       var m = ps.filter(function (p) { return state.mastered.indexOf(p.id) >= 0; }).length;
-      return '<div class="symbol-row"><b>第' + c.no + "章 " + esc(c.title) + "</b>：" + m + "/" + ps.length + " 已掌握</div>";
+      return '<div class="symbol-row"><b>' + esc(chLabel(c)) + "</b>：" + m + "/" + ps.length + " 已掌握</div>";
     }).join("");
 
     v.innerHTML =
@@ -796,6 +809,7 @@
 
   // ---------- 练习题 ----------
   var quizFilter = "all";   // all / ch1..ch8 / wrong
+  var quizType = "all";     // all / single / multi / judge / fill / calc
   var quizMode = "order";   // order / random
   var quizList = [];
   var quizIndex = 0;
@@ -840,6 +854,7 @@
     var pool = quizItems.slice();
     if (quizFilter === "wrong") pool = pool.filter(function (q) { return state.quiz.wrong.indexOf(q.id) >= 0; });
     else if (quizFilter !== "all") pool = pool.filter(function (q) { return q.chapter === quizFilter; });
+    if (quizType !== "all") pool = pool.filter(function (q) { return q.type === quizType; });
     if (quizMode === "random") shuffle(pool);
     quizList = pool.map(function (q) { return q.id; });
     quizIndex = 0;
@@ -860,6 +875,10 @@
     else if (wi < 0) state.quiz.wrong.push(q.id);
     state.quiz.stats.total++;
     if (correct) state.quiz.stats.correct++;
+    var bc = state.quiz.stats.byChapter[q.chapter] = state.quiz.stats.byChapter[q.chapter] || blankRate();
+    bc.total++; if (correct) bc.correct++;
+    var bt = state.quiz.stats.byType[q.type] = state.quiz.stats.byType[q.type] || blankRate();
+    bt.total++; if (correct) bt.correct++;
     state.quiz.lastTime = new Date().toLocaleString();
     saveState();
   }
@@ -872,6 +891,14 @@
     set("quiz-stat-wrong", s.wrong.length);
     var wrongOpt = document.querySelector('#quiz-filter option[value="wrong"]');
     if (wrongOpt) wrongOpt.textContent = "只看错题本（" + s.wrong.length + "）";
+    chapters.forEach(function (c) {
+      var el = document.querySelector('[data-rate-ch="' + c.id + '"]');
+      if (el) el.textContent = rateText(chLabel(c), s.stats.byChapter[c.id]);
+    });
+    Object.keys(QUIZ_TYPE).forEach(function (t) {
+      var el = document.querySelector('[data-rate-type="' + t + '"]');
+      if (el) el.textContent = rateText(QUIZ_TYPE[t], s.stats.byType[t]);
+    });
   }
   function quizAnswerText(q) {
     if (q.type === "single") return q.options[q.answer];
@@ -882,13 +909,28 @@
     return "";
   }
 
+  function rateText(label, r) {
+    if (!r || !r.total) return label + "：未作答";
+    var p = Math.round(r.correct / r.total * 100);
+    return label + "：" + r.correct + "/" + r.total + "（" + p + "%）";
+  }
   function renderQuiz(v) {
     if (!quizList.length) buildQuizList();
     var st = state.quiz;
     var acc = st.stats.total ? Math.round(st.stats.correct / st.stats.total * 100) : 0;
     var filterOpts = '<option value="all">全部章节</option>' + chapters.map(function (c) {
-      return '<option value="' + c.id + '">第' + c.no + "章 " + esc(c.title) + "</option>";
+      return '<option value="' + c.id + '">' + esc(chLabel(c)) + "</option>";
     }).join("") + '<option value="wrong">只看错题本（' + st.wrong.length + "）</option>";
+    var typeOpts = '<option value="all">全部题型</option>' + Object.keys(QUIZ_TYPE).map(function (t) {
+      return '<option value="' + t + '">' + QUIZ_TYPE[t] + "</option>";
+    }).join("");
+
+    var chapterRates = chapters.map(function (c) {
+      return '<span class="quiz-rate-chip" data-rate-ch="' + c.id + '">' + esc(rateText(chLabel(c), st.stats.byChapter[c.id])) + "</span>";
+    }).join("");
+    var typeRates = Object.keys(QUIZ_TYPE).map(function (t) {
+      return '<span class="quiz-rate-chip" data-rate-type="' + t + '">' + esc(rateText(QUIZ_TYPE[t], st.stats.byType[t])) + "</span>";
+    }).join("");
 
     v.innerHTML =
       '<div class="grid stat-grid">' +
@@ -899,15 +941,21 @@
       "</div>" +
       '<div class="card" style="margin-top:16px"><div class="quiz-controls">' +
       '<select id="quiz-filter">' + filterOpts + "</select>" +
+      '<select id="quiz-type">' + typeOpts + "</select>" +
       '<select id="quiz-mode"><option value="order">顺序练习</option><option value="random">随机练习</option></select>' +
       '<button class="btn" id="quiz-restart">重新开始</button>' +
       '<span class="sub" id="quiz-progress"></span></div>' +
+      '<div class="quiz-rates" style="margin-top:10px">' +
+      '<div class="sub" style="margin-bottom:6px">各章正确率</div><div class="quiz-rate-row">' + chapterRates + "</div>" +
+      '<div class="sub" style="margin:10px 0 6px">各题型正确率</div><div class="quiz-rate-row">' + typeRates + "</div></div>" +
       (st.lastTime ? '<div class="source-line">最近练习时间：' + esc(st.lastTime) + "</div>" : "") +
       '<div id="quiz-area" style="margin-top:14px"></div></div>';
 
     byId("quiz-filter").value = quizFilter;
+    byId("quiz-type").value = quizType;
     byId("quiz-mode").value = quizMode;
     byId("quiz-filter").onchange = function () { quizFilter = this.value; buildQuizList(); drawQuizCard(); };
+    byId("quiz-type").onchange = function () { quizType = this.value; buildQuizList(); drawQuizCard(); };
     byId("quiz-mode").onchange = function () { quizMode = this.value; buildQuizList(); drawQuizCard(); };
     byId("quiz-restart").onclick = function () { buildQuizList(); drawQuizCard(); };
     drawQuizCard();
@@ -1199,12 +1247,64 @@
     resGrid.innerHTML = "";
     for (var r1 = 0; r1 < R; r1++) for (var c1 = 0; c1 < C; c1++) resGrid.appendChild(cell(r1, c1, 0));
 
-    function stop() { if (timer) { clearInterval(timer); timer = null; playBtn.textContent = "▶ 播放"; } }
+    function stop() {
+      if (timer) {
+        clearInterval(timer);
+        var ti = activeTimers.indexOf(timer); if (ti >= 0) activeTimers.splice(ti, 1);
+        timer = null; playBtn.textContent = "▶ 播放";
+      }
+    }
+    // 结构元相对原点 (r,c) 落在图内的偏移格
+    function seCovered(r, c) {
+      var out = [];
+      ML_SE[se].forEach(function (o) {
+        var rr = r + o[0], cc = c + o[1];
+        if (rr >= 0 && rr < R && cc >= 0 && cc < C) out.push([rr, cc]);
+      });
+      return out;
+    }
+    function explain(curK, res) {
+      if (curK < 0) return ML_OP_LABEL[op];
+      var r = Math.floor(curK / C), c = curK % C;
+      var head = ML_OP_LABEL[op];
+      if (op === "erode") {
+        var off = ML_SE[se], inside = 0, hit = 0;
+        off.forEach(function (o) {
+          var rr = r + o[0], cc = c + o[1];
+          if (rr >= 0 && rr < R && cc >= 0 && cc < C) { inside++; if (A[rr][cc] === 1) hit++; }
+        });
+        var keep = res[r][c] === 1;
+        return head + "｜当前中心 (" + r + "," + c + ")：结构元覆盖 " + inside + " 格，其中前景 " + hit + " 格；" +
+          (keep ? "覆盖范围内全部为前景 → 保留为 1" : "存在空位或背景 → 腐蚀去除为 0");
+      }
+      if (op === "dilate") {
+        var av = A[r][c], rv = res[r][c];
+        var why = rv === 1 && av === 1 ? "原为前景，保持前景" :
+          rv === 1 && av === 0 ? "相邻前景经结构元外扩至此 → 新增前景" :
+          "结构元覆盖范围内无前景 → 保持背景 0";
+        return head + "｜当前中心 (" + r + "," + c + ")：" + why;
+      }
+      // 开 / 闭：链式传递中间结果
+      return head + "｜当前中心 (" + r + "," + c + ")；结果由前一阶段输出作为本阶段输入链式计算，非两段独立视觉效果。最终为前景 " + (res[r][c] === 1 ? "1" : "0") + "。";
+    }
     function paint() {
       var res = mlApply(A, ML_SE[se], op);
-      var cells = resGrid.querySelectorAll(".ml-cell");
+      var curK = idx - 1;
+      var oc = origGrid.querySelectorAll(".ml-cell"), rc = resGrid.querySelectorAll(".ml-cell");
+      // 原图网格：基础前景 + 当前扫描位 + 结构元覆盖区
+  oc.forEach(function (el) {
+        var r = +el.dataset.r, c = +el.dataset.c;
+        el.className = "anim-cell ml-cell" + (A[r][c] === 1 ? " ml-orig-on" : "");
+        el.textContent = A[r][c] === 1 ? "1" : "";
+      });
+      if (curK >= 0) {
+        var cover = seCovered(Math.floor(curK / C), curK % C);
+        cover.forEach(function (p) { oc[p[0] * C + p[1]].classList.add("ml-seon"); });
+        oc[curK].classList.add("ml-current");
+      }
+      // 结果网格：按已判定中心上色，当前扫描位置高亮
       for (var k = 0; k < N; k++) {
-        var r = Math.floor(k / C), c = k % C, el = cells[k];
+        var r = Math.floor(k / C), c = k % C, el = rc[k];
         el.className = "anim-cell ml-cell";
         if (k >= idx) { el.classList.add("ml-pending"); el.textContent = ""; continue; }
         var av = A[r][c], rv = res[r][c];
@@ -1213,9 +1313,10 @@
         else if (rv === 1 && av === 0) el.classList.add("ml-add");
         else if (rv === 0 && av === 1) el.classList.add("ml-remove");
         else el.classList.add("ml-pending");
+        if (k === curK) el.classList.add("ml-current");
       }
       stepEl.textContent = "步骤 " + idx + " / " + N;
-      stageLab.textContent = ML_OP_LABEL[op];
+      stageLab.textContent = explain(curK, res);
     }
     opSel.onchange = function () { stop(); op = opSel.value; idx = 0; paint(); };
     seSel.onchange = function () { stop(); se = seSel.value; idx = 0; paint(); };
@@ -1226,11 +1327,11 @@
       if (timer) { stop(); return; }
       if (idx >= N) idx = 0;
       playBtn.textContent = "⏸ 暂停";
-      timer = setInterval(function () {
+      timer = regTimer(setInterval(function () {
         idx++;
-        if (idx >= N) { paint(N); stop(); return; }
+        if (idx >= N) { paint(); stop(); return; }
         paint();
-      }, 600);
+      }, 600));
     };
     paint();
   }
@@ -1239,12 +1340,18 @@
     root.querySelectorAll(".anim").forEach(function (anim) {
       if (anim.dataset.type === "morph-lab") { bindMorphLab(anim); return; }
       var st = JSON.parse(anim.dataset.state);
-      var total = st.type === "hist-eq" ? st.hist.length : st.type === "levels" ? st.levels.length : st.type === "dilate" ? st.dilateSteps.length : st.positions.length;
+      var total = (st.type === "hist-eq" ? st.hist.length : st.type === "levels" ? st.levels.length : st.type === "dilate" ? st.dilateSteps.length : st.positions.length) - 1;
       var stepEl = anim.querySelector(".anim-step");
       var playBtn = anim.querySelector("[data-anim-play]");
       var timer = null;
       var step = 0;
-      function stop() { if (timer) { clearInterval(timer); timer = null; playBtn.textContent = "▶ 播放"; } }
+      function stop() {
+        if (timer) {
+          clearInterval(timer);
+          var ti = activeTimers.indexOf(timer); if (ti >= 0) activeTimers.splice(ti, 1);
+          timer = null; playBtn.textContent = "▶ 播放";
+        }
+      }
       function paintNeighbors(idx) {
         var grid = anim.querySelector(".anim-grid");
         if (!grid) return;
@@ -1259,6 +1366,7 @@
       }
       function paintLevels(idx) {
         var levels = st.levels[idx];
+        if (levels == null) return;
         anim.querySelectorAll(".anim-cell").forEach(function (cell) {
           var raw = st.matrix[+cell.dataset.r][+cell.dataset.c];
           var q = levels <= 1 ? 0 : Math.round(Math.round(raw / 255 * (levels - 1)) / (levels - 1) * 255);
@@ -1271,6 +1379,7 @@
       }
       function paintHist(idx) {
         var h = st.hist[idx];
+        if (!h) return;
         anim.querySelectorAll(".anim-bar").forEach(function (bar, i) {
           bar.style.height = (h[i] * 12) + "px";
         });
@@ -1279,6 +1388,7 @@
       }
       function paintDilate(idx) {
         var step = st.dilateSteps[idx];
+        if (!step) return;
         anim.querySelectorAll(".anim-cell").forEach(function (cell) {
           var r = +cell.dataset.r, c = +cell.dataset.c;
           var v = step[r][c];
@@ -1302,11 +1412,11 @@
         if (timer) { stop(); return; }
         if (step >= total) step = 0;
         playBtn.textContent = "⏸ 暂停";
-        timer = setInterval(function () {
+        timer = regTimer(setInterval(function () {
           step++;
           if (step >= total) { paint(total); stop(); return; }
           paint(step);
-        }, 850);
+        }, 850));
       };
       paint(0);
     });
