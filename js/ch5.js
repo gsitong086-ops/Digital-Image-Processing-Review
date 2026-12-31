@@ -159,6 +159,11 @@ window.KB_CH5 = {
         {
           id: "c5-3-5", title: "复原性能度量", level: "了解",
           definition: "常用均方误差 MSE 与信噪比 SNR 评价复原图像与原始图像的接近程度。",
+          bullets: [
+            "MSE 衡量复原图与原图对应像素差值的平方平均；数值越小表示越接近原图。",
+            "SNR（以及峰值信噪比 PSNR）以信号功率与噪声/误差功率之比衡量复原质量，比值越大越好。",
+            "这类客观度量需以原始未退化图像为参照；无原图时只能做主观或基于退化模型的判断。"
+          ],
           relations: ["图像复原"],
           sources: [
             { type: "PPT课件", file: "Chapter_05b_Image_Restoration_(Linear_Restoration)_中文.pptx", loc: "p50–51" },

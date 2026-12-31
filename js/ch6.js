@@ -62,6 +62,10 @@ window.KB_CH6 = {
         {
           id: "c6-2-2", title: "CMY 与 CMYK 模型", level: "了解",
           definition: "CMY 以青、品红、黄三种颜料原色表示，为减色模型；CMYK 在其基础上增加黑色（K），用于印刷。",
+          bullets: [
+            "减色混合中，青吸收红光、品红吸收绿光、黄吸收蓝光；三种颜料等量叠加理论上得到黑色。",
+            "实际印刷中 CMY 叠印难以得到足够深的黑，CMYK 单独加入黑版 K，保证暗部黑度并节省彩色油墨。"
+          ],
           relations: ["RGB 模型", "减色混合"],
           sources: [
             { type: "教材", file: "Gonzalez《数字图像处理》第四版", loc: "p300" }
@@ -128,6 +132,19 @@ window.KB_CH6 = {
           sources: [
             { type: "PPT课件", file: "Chapter_06-Colour_Image_Processing_中文.pptx", loc: "p79–82" },
             { type: "教材", file: "Gonzalez《数字图像处理》第四版", loc: "p334" }
+          ]
+        },
+        {
+          id: "c6-3-5", title: "彩色图像压缩", level: "了解",
+          definition: "彩色图像由多个颜色分量构成，分量之间以及分量内部都存在相关性；人眼对亮度细节比对色度细节更敏感，可利用这一心理视觉冗余压缩码率。",
+          bullets: [
+            "常见思路：先转换到 YCbCr/HSI 等分离亮度与色度的空间，对色度分量做降采样，再对各分量分别编码。",
+            "可利用的冗余包括空间冗余、心理视觉冗余和编码冗余；在保持主观视觉质量的前提下降低数据量。",
+            "彩色压缩与灰度压缩的基本冗余思想一致，区别在于需同时处理多个相关分量。"
+          ],
+          relations: ["RGB 模型", "HSI 模型", "彩色变换"],
+          sources: [
+            { type: "教材", file: "Gonzalez《数字图像处理》第四版", loc: "p336" }
           ]
         }
       ]

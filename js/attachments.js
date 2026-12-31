@@ -29,6 +29,7 @@ window.KB_ATTACHMENTS = {
   ],
   // 挂载到知识点卡片的例题（引用 KB_HOMEWORK.items 的 no）
   pointExamples: {
+    "c6-2-1": ["1"],
     "c2-2-1": ["3"],
     "c2-3-2": ["3"],
     "c3-2-2": ["4"],

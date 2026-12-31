@@ -53,6 +53,10 @@ window.KB_CH7 = {
         {
           id: "c7-2-3", title: "腐蚀与膨胀的对偶性", level: "掌握",
           definition: "腐蚀与膨胀相对于集合补和反射互为对偶：一幅图像的腐蚀就是其背景的膨胀（当 SE 对称时）。",
+          bullets: [
+            "对偶关系可表述为：A 被结构元素腐蚀，等价于 A 背景补集被该结构元素反射后膨胀，再取补集；膨胀与腐蚀互为对偶。",
+            "对偶性是形态学公式推导的常用性质，开闭运算等后续操作也建立在腐蚀、膨胀及其对偶关系之上。"
+          ],
           relations: ["腐蚀", "膨胀"],
           sources: [
             { type: "PPT课件", file: "Chapter_09_Mathematical_Morphologyv2_中文.pptx", loc: "p23" },
