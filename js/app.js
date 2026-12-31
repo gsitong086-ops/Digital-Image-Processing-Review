@@ -122,7 +122,6 @@
     if (sidebar) { sidebar.classList.remove("open"); }
     if (mask) { mask.classList.remove("show"); }
     render();
-    syncHash();
   }
 
   function recordRecent(id) {
@@ -531,7 +530,7 @@
   }
   function bindReview(v) {
     v.querySelectorAll("[data-point]").forEach(function (el) {
-      el.onclick = function () { recordRecent(el.dataset.point); switchView("chapters"); selectedChapter = pointById[el.dataset.point].chapterId; render(); };
+      el.onclick = function () { recordRecent(el.dataset.point); switchView("chapters"); selectedChapter = pointById[el.dataset.point].chapterId; render(); syncHash(); };
     });
   }
 
@@ -562,12 +561,12 @@
     v.innerHTML = '<div class="card"><h3>本地课程资料</h3><div class="sub">原始资料保留在课程资料目录，本站只建立索引与定位；未上传原件不纳入版本管理。</div>' + rows + "</div>" +
       '<div class="card" style="margin-top:16px"><h3>课堂作业清单（共 ' + homework.length + " 份）</h3><div class=\"sub\">计算题/编程实践题题干与解答见对应章节知识点卡片；原题暂缺者已明确标注，未编造。</div>" + hwRows + "</div>" + tb;
     v.querySelectorAll("[data-tb-chapter]").forEach(function (el) {
-      el.onclick = function () { selectedChapter = el.dataset.tbChapter; switchView("chapters"); };
+      el.onclick = function () { selectedChapter = el.dataset.tbChapter; switchView("chapters"); syncHash(); };
     });
     v.querySelectorAll("[data-hw-point]").forEach(function (el) {
       el.onclick = function () {
         var pid = el.dataset.hwPoint;
-        if (pid && pointById[pid]) { recordRecent(pid); selectedChapter = pointById[pid].chapterId; switchView("chapters"); }
+        if (pid && pointById[pid]) { recordRecent(pid); selectedChapter = pointById[pid].chapterId; switchView("chapters"); syncHash(); }
       };
     });
   }
@@ -605,7 +604,7 @@
     v.querySelectorAll("[data-focus]").forEach(function (el) {
       el.onclick = function () {
         var pid = el.dataset.point;
-        if (pid) { var p = pointById[pid]; if (p) { recordRecent(pid); selectedChapter = p.chapterId; switchView("chapters"); } }
+        if (pid) { var p = pointById[pid]; if (p) { recordRecent(pid); selectedChapter = p.chapterId; switchView("chapters"); syncHash(); } }
       };
     });
   }
@@ -674,7 +673,7 @@
         var id = el.dataset.result, kind = el.dataset.kind;
         var scrollTo = function (sel) { setTimeout(function () { var el = document.querySelector(sel); if (el) el.scrollIntoView({ behavior: "smooth", block: "center" }); }, 60); };
         if (kind === "知识点") { var p = pointById[id]; if (p) { recordRecent(id); selectedChapter = p.chapterId; switchView("chapters"); scrollTo('[data-point="' + id + '"]'); } }
-        else if (kind === "录音重点") { var pt = el.dataset.point || (function () { var r = results.find(function (x) { return x.id === id; }); return r && r.point; })(); if (pt) { var pp = pointById[pt]; if (pp) { recordRecent(pt); selectedChapter = pp.chapterId; switchView("chapters"); scrollTo('[data-point="' + pt + '"]'); return; } } switchView("focus"); }
+        else if (kind === "录音重点") { var pt = el.dataset.point || (function () { var r = results.find(function (x) { return x.id === id; }); return r && r.point; })(); if (pt) { var pp = pointById[pt]; if (pp) { recordRecent(pt); selectedChapter = pp.chapterId; switchView("chapters"); scrollTo('[data-point="' + pt + '"]'); syncHash(); return; } } switchView("focus"); }
         else if (kind === "公式") { switchView("formulas"); scrollTo("#" + CSS.escape(id)); }
         else if (kind === "算法") { switchView("algorithms"); scrollTo("#" + CSS.escape(id)); }
         else if (kind === "术语") { switchView("glossary"); scrollTo("#" + CSS.escape(id)); }
@@ -685,6 +684,7 @@
           else { switchView("sources"); }
         }
         else switchView("review");
+        syncHash();
       };
     });
   }
@@ -696,7 +696,7 @@
         if (e.target.closest("[data-review]") || e.target.closest("[data-note]") || e.target.closest(".rel-chip")) return;
         recordRecent(el.dataset.point);
         var p = pointById[el.dataset.point];
-        if (p) { selectedChapter = p.chapterId; switchView("chapters"); }
+        if (p) { selectedChapter = p.chapterId; switchView("chapters"); syncHash(); }
       };
     });
     root.querySelectorAll("[data-review]").forEach(function (b) {
