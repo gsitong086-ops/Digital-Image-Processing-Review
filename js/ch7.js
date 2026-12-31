@@ -16,7 +16,7 @@ window.KB_CH7 = {
           relations: ["连通分量", "腐蚀", "膨胀"],
           sources: [
             { type: "PPT课件", file: "Chapter_09_Mathematical_Morphologyv2_中文.pptx", loc: "p4–13" },
-            { type: "教材", file: "Gonz《数字图像处理》第四版", loc: "p469" }
+            { type: "教材", file: "Gonzalez《数字图像处理》第四版", loc: "p469" }
           ]
         }
       ]

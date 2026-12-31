@@ -97,7 +97,7 @@ html[data-theme="dark"] .tag.level-了解 { background: #2b3345; color: #9ca3af;
 .point-body ul { margin: 6px 0; padding-left: 18px; }
 .point-body li { margin: 4px 0; }
 .formula-line { background: var(--panel-2); border-left: 3px solid var(--accent); padding: 10px 12px; border-radius: 8px; margin: 8px 0; font-family: "Cambria Math", Georgia, serif; font-size: 14px; }
-.source-line { font-size: 12px; color: var(--text-2); margin-top: 8px; }
+.source-line { font-size: 12px; color: var(--text-2); margin-top: 8px; overflow-wrap: break-word; word-break: break-word; }
 .rel-chip { cursor: pointer; color: var(--accent); }
 
 /* 公式卡片 */
@@ -200,4 +200,5 @@ html[data-theme="dark"] .tr-emphasis { background: #3a2a10; border-color: #f59e0
   .drawer-mask.show { display: block; }
   .view { padding: 16px; }
   .menu-btn { display: inline-flex; align-items: center; justify-content: center; }
+  .point-body, .sub, .tr-content, .source-line, .point-title, .result-title, .ex-text, .ex-answer, .symbol-row { overflow-wrap: break-word; word-break: break-word; }
 }
