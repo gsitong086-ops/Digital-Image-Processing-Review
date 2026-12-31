@@ -163,8 +163,10 @@
     var highFreq = ["c3-1-4", "c3-2-2", "c3-3-4", "c4-2-4", "c4-4-1", "c5-3-3", "c7-2-1", "c7-2-2"]
       .map(function (id) { return pointById[id]; }).filter(Boolean);
 
-    var hero = (attachments.homeImages || [])[0];
-    var heroHtml = hero ? renderHero(hero) : "";
+    var boards = attachments.homeBoards || [];
+    var boardHtml = renderBoards(boards);
+    var homeDiagram = (attachments.homeImages || [])[0];
+    var diagramHtml = homeDiagram ? renderHero(homeDiagram) : "";
 
     var chCounts = chapters.map(function (c) {
       var n = points.filter(function (p) { return p.chapterId === c.id; }).length;
@@ -183,13 +185,12 @@
     var algoChips = algorithms.map(function (a) { return '<span class="chip" data-algo="' + esc(a.id) + '">' + esc(a.name) + "</span>"; }).join("");
 
     v.innerHTML =
-      heroHtml +
+      boardHtml +
       '<div class="grid stat-grid" style="margin-top:16px">' +
       statCard("章节总数", chapters.length) + statCard("知识点总数", points.length) + statCard("公式总数", formulas.length) +
       statCard("算法专题", algorithms.length) + statCard("已掌握", mastered) + statCard("待复习", todo) +
       "</div>" +
-      '<div class="card" style="margin-top:16px"><h3>八章知识体系</h3></div>' +
-      chapterGrid +
+      '<div class="card" style="margin-top:16px"><h3>八章知识体系</h3>' + diagramHtml + chapterGrid + "</div>" +
       '<div class="grid cols-2" style="margin-top:16px">' +
       '<div class="card"><h3>最近查看</h3>' +
       (recentItems.length ? recentItems.map(pointMini).join("") : '<div class="empty">暂无记录，点击知识点后会出现在这里。</div>') +
@@ -217,6 +218,21 @@
     var zoom = im.src ? ' data-zoom="' + esc(im.src) + '"' : "";
     return '<figure class="hero-fig"' + zoom + '><div class="hero-wrap">' + inner + "</div>" +
       (im.caption ? "<figcaption>" + esc(im.caption) + "</figcaption>" : "") + "</figure>";
+  }
+  // 首页：两张原始录音导图（并排展示，可点击进入放大/缩放/拖动查看）
+  function renderBoards(list) {
+    if (!list || !list.length) return "";
+    var html = '<div class="hero-board-block"><div class="hero-board-head">' +
+      '<h3>课程录音考点总览</h3><span class="sub">原始录音导图 · 保留原始文字、结构与层级，点击图片可放大、缩放并拖动查看</span></div>' +
+      '<div class="board-grid">';
+    html += list.map(function (im) {
+      var src = esc(im.src);
+      return '<figure class="board-fig" data-zoom="' + src + '">' +
+        '<div class="board-tag">' + esc(im.tag || "原始录音导图") + "</div>" +
+        '<div class="fig-img-wrap"><img src="' + src + '" alt="' + esc(im.caption) + '" /></div>' +
+        (im.caption ? "<figcaption>" + esc(im.caption) + "</figcaption>" : "") + "</figure>";
+    }).join("");
+    return html + "</div></div>";
   }
   function statCard(label, num) {
     return '<div class="card"><div class="stat-num">' + num + '</div><div class="stat-label">' + esc(label) + "</div></div>";
@@ -272,6 +288,7 @@
     if (em) em.onchange = function () { onlyEmphasis = em.checked; renderChapters(v); };
     renderMath(v);
     bindPointClicks(v);
+    bindAnimations(v);
   }
 
   // 录音台账条目渲染：highlight=老师强调（醒目），explained=录音补充
@@ -310,6 +327,25 @@
   function renderPointImages(p) {
     return renderImageList((attachments.pointImages && attachments.pointImages[p.id]) || []);
   }
+  // 分步动画（纯前端演示，数据为示意值）
+  function renderAnimation(p) {
+    var a = attachments.pointAnimations && attachments.pointAnimations[p.id];
+    if (!a) return "";
+    var R = a.matrix.length, C = a.matrix[0].length, k = a.kernel.length;
+    var positions = [];
+    for (var r = 0; r <= R - k; r++) for (var c = 0; c <= C - k; c++) positions.push([r, c]);
+    var cells = "";
+    for (var r = 0; r < R; r++) for (var c = 0; c < C; c++) {
+      cells += '<div class="anim-cell" data-r="' + r + '" data-c="' + c + '">' + a.matrix[r][c] + "</div>";
+    }
+    var kc = a.kernel.flat().map(function (v) { return '<div class="anim-kc">' + v + "</div>"; }).join("");
+    return '<div class="anim" data-anim="' + p.id + '" data-positions=\'' + esc(JSON.stringify(positions)) + "'>" +
+      '<div class="anim-head"><span class="anim-title">' + esc(a.title) + '</span><span class="anim-note">' + esc(a.note) + "</span></div>" +
+      '<div class="anim-stage"><div class="anim-grid" data-rows="' + R + '" data-cols="' + C + '">' + cells + "</div>" +
+      '<div class="anim-kernel"><div class="anim-kernel-title">3×3 核</div><div class="anim-kernel-grid">' + kc + "</div></div></div>" +
+      '<div class="anim-controls"><button class="btn" data-anim-prev>上一步</button><button class="btn" data-anim-play>▶ 播放</button><button class="btn" data-anim-next>下一步</button><button class="btn" data-anim-reset>复位</button><span class="anim-step">步骤 0 / ' + positions.length + "</span></div>" +
+      '<div class="anim-caption">' + esc(a.caption) + "</div></div>";
+  }
   function renderChapterImages(chId) {
     return renderImageList((attachments.chapterImages && attachments.chapterImages[chId]) || []);
   }
@@ -346,7 +382,7 @@
     return '<div class="point" data-point="' + p.id + '">' +
       '<div class="point-head"><div class="point-title">' + esc(p.title) + "</div><div>" +
       '<span class="tag level-' + esc(p.level) + '">' + esc(p.level) + "</span>" + stateTag + "</div></div>" +
-      '<div class="point-body">' + def + bullets + formulas + pitfalls + renderExamples(p) + renderTranscriptFor(p) + renderPointImages(p) + "</div>" + relations + note + sources +
+      '<div class="point-body">' + def + bullets + formulas + pitfalls + renderExamples(p) + renderTranscriptFor(p) + renderPointImages(p) + renderAnimation(p) + "</div>" + relations + note + sources +
       '<div class="review-actions">' +
       reviewBtn("收藏", "favorites", p.id) + reviewBtn("标记掌握", "mastered", p.id) + reviewBtn("待复习", "todo", p.id) +
       '<button class="btn" data-note="' + p.id + '">记笔记</button>' +
@@ -767,10 +803,46 @@
   }
 
   // ---------- 事件绑定 ----------
+  function bindAnimations(root) {
+    root.querySelectorAll(".anim").forEach(function (anim) {
+      var positions = JSON.parse(anim.dataset.positions);
+      var total = positions.length;
+      var grid = anim.querySelector(".anim-grid");
+      var stepEl = anim.querySelector(".anim-step");
+      var playBtn = anim.querySelector("[data-anim-play]");
+      var timer = null;
+      var step = 0;
+      function stop() { if (timer) { clearInterval(timer); timer = null; playBtn.textContent = "▶ 播放"; } }
+      function paint(idx) {
+        grid.querySelectorAll(".anim-cell").forEach(function (cell) { cell.classList.remove("anim-hl"); });
+        if (idx > 0 && idx <= total) {
+          var pos = positions[idx - 1], r0 = pos[0], c0 = pos[1], k = 3;
+          grid.querySelectorAll(".anim-cell").forEach(function (cell) {
+            var r = +cell.dataset.r, c = +cell.dataset.c;
+            if (r >= r0 && r < r0 + k && c >= c0 && c < c0 + k) cell.classList.add("anim-hl");
+          });
+        }
+        stepEl.textContent = "步骤 " + idx + " / " + total;
+      }
+      anim.querySelector("[data-anim-next]").onclick = function () { stop(); step = Math.min(total, step + 1); paint(step); };
+      anim.querySelector("[data-anim-prev]").onclick = function () { stop(); step = Math.max(0, step - 1); paint(step); };
+      anim.querySelector("[data-anim-reset]").onclick = function () { stop(); step = 0; paint(0); };
+      playBtn.onclick = function () {
+        if (timer) { stop(); return; }
+        if (step >= total) step = 0;
+        playBtn.textContent = "⏸ 暂停";
+        timer = setInterval(function () {
+          step++;
+          if (step >= total) { paint(total); stop(); return; }
+          paint(step);
+        }, 850);
+      };
+    });
+  }
   function bindPointClicks(root) {
     root.querySelectorAll("[data-point]").forEach(function (el) {
       el.onclick = function (e) {
-        if (e.target.closest("[data-review]") || e.target.closest("[data-note]") || e.target.closest(".rel-chip")) return;
+        if (e.target.closest("[data-review]") || e.target.closest("[data-note]") || e.target.closest(".rel-chip") || e.target.closest(".anim-controls")) return;
         recordRecent(el.dataset.point);
         var p = pointById[el.dataset.point];
         if (p) { selectedChapter = p.chapterId; switchView("chapters"); syncHash(); }
@@ -810,15 +882,40 @@
   byId("menu-btn").onclick = function () { sidebar.classList.toggle("open"); mask.classList.toggle("show"); };
   mask.onclick = function () { sidebar.classList.remove("open"); mask.classList.remove("show"); };
 
-  // 图片放大查看（lightbox）
+  // 图片放大查看（lightbox）：支持放大 / 缩小 / 复位 / 拖动平移 / 滚轮缩放
   var lightbox = byId("lightbox"), lbImg = byId("lightbox-img"), lbCap = byId("lightbox-caption");
+  var lbScale = 1, lbTx = 0, lbTy = 0;
+  function lbApply() {
+    lbImg.style.transform = "translate(" + lbTx + "px," + lbTy + "px) scale(" + lbScale + ")";
+  }
+  function lbReset() { lbScale = 1; lbTx = 0; lbTy = 0; lbApply(); }
   function openLightbox(src, cap) {
     lbImg.src = src; lbImg.alt = cap || ""; lbCap.textContent = cap || "";
+    lbReset();
     lightbox.classList.add("show"); lightbox.setAttribute("aria-hidden", "false");
   }
   function closeLightbox() {
     lightbox.classList.remove("show"); lightbox.setAttribute("aria-hidden", "true"); lbImg.src = "";
   }
+  function lbZoom(delta) {
+    lbScale = Math.min(4, Math.max(0.5, lbScale + delta)); lbApply();
+  }
+  byId("lb-zoom-in").onclick = function () { lbZoom(0.2); };
+  byId("lb-zoom-out").onclick = function () { lbZoom(-0.2); };
+  byId("lb-reset").onclick = lbReset;
+  lightbox.addEventListener("wheel", function (e) {
+    if (lightbox.classList.contains("show")) { e.preventDefault(); lbZoom(e.deltaY < 0 ? 0.2 : -0.2); }
+  }, { passive: false });
+  // 拖动平移
+  var dragging = false, dragX = 0, dragY = 0;
+  lbImg.addEventListener("pointerdown", function (e) {
+    dragging = true; dragX = e.clientX - lbTx; dragY = e.clientY - lbTy; lbImg.setPointerCapture(e.pointerId);
+  });
+  lbImg.addEventListener("pointermove", function (e) {
+    if (!dragging) return;
+    lbTx = e.clientX - dragX; lbTy = e.clientY - dragY; lbApply();
+  });
+  ["pointerup", "pointercancel"].forEach(function (ev) { lbImg.addEventListener(ev, function () { dragging = false; }); });
   document.addEventListener("click", function (e) {
     var z = e.target.closest("[data-zoom]");
     if (z) { openLightbox(z.dataset.zoom, (z.querySelector("figcaption") || {}).textContent || z.alt || ""); }
