@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 210" font-family="'Microsoft YaHei','PingFang SC',system-ui,sans-serif">
+  <rect x="0" y="0" width="420" height="210" fill="#f7f9fd"/>
+  <text x="210" y="24" text-anchor="middle" font-size="13" font-weight="700" fill="#1c2433">边缘模型的灰度剖面（自绘示意图）</text>
+
+  <!-- 阶跃 -->
+  <text x="75" y="56" text-anchor="middle" font-size="12" font-weight="700" fill="#1c2433">阶跃边缘</text>
+  <g transform="translate(20,66)">
+    <line x1="0" y1="70" x2="110" y2="70" stroke="#8895a8"/>
+    <line x1="0" y1="10" x2="0" y2="70" stroke="#8895a8"/>
+    <path d="M0,20 L50,20 L50,60 L110,60" fill="none" stroke="#2563eb" stroke-width="2"/>
+  </g>
+  <text x="75" y="160" text-anchor="middle" font-size="10" fill="#566178">灰度在边界处瞬时跳变</text>
+
+  <!-- 斜坡 -->
+  <text x="210" y="56" text-anchor="middle" font-size="12" font-weight="700" fill="#1c2433">斜坡边缘</text>
+  <g transform="translate(155,66)">
+    <line x1="0" y1="70" x2="110" y2="70" stroke="#8895a8"/>
+    <line x1="0" y1="10" x2="0" y2="70" stroke="#8895a8"/>
+    <path d="M0,20 L40,20 L70,60 L110,60" fill="none" stroke="#2563eb" stroke-width="2"/>
+  </g>
+  <text x="210" y="160" text-anchor="middle" font-size="10" fill="#566178">过渡为一段线性渐变带</text>
+
+  <!-- 屋脊 -->
+  <text x="345" y="56" text-anchor="middle" font-size="12" font-weight="700" fill="#1c2433">屋脊边缘</text>
+  <g transform="translate(290,66)">
+    <line x1="0" y1="70" x2="110" y2="70" stroke="#8895a8"/>
+    <line x1="0" y1="10" x2="0" y2="70" stroke="#8895a8"/>
+    <path d="M0,60 L45,20 L65,20 L110,60" fill="none" stroke="#2563eb" stroke-width="2"/>
+  </g>
+  <text x="345" y="160" text-anchor="middle" font-size="10" fill="#566178">中间一条亮（暗）带两侧回落</text>
+
+  <text x="210" y="190" text-anchor="middle" font-size="11" fill="#566178">一阶梯度（Sobel/Prewitt）在灰度变化处给响应；二阶导数（拉普拉斯）在过渡带两侧过零</text>
+</svg>

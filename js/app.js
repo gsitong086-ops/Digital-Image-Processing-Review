@@ -327,24 +327,56 @@
   function renderPointImages(p) {
     return renderImageList((attachments.pointImages && attachments.pointImages[p.id]) || []);
   }
-  // 分步动画（纯前端演示，数据为示意值）
+  // 分步动画（纯前端演示，数据为示意值；type: conv/levels/hist-eq/morph）
   function renderAnimation(p) {
     var a = attachments.pointAnimations && attachments.pointAnimations[p.id];
     if (!a) return "";
-    var R = a.matrix.length, C = a.matrix[0].length, k = a.kernel.length;
+    var type = a.type || "conv";
+    var R = a.matrix ? a.matrix.length : 0, C = a.matrix ? a.matrix[0].length : 0;
+    var k = a.kernel ? a.kernel.length : 3;
     var positions = [];
-    for (var r = 0; r <= R - k; r++) for (var c = 0; c <= C - k; c++) positions.push([r, c]);
+    if (type === "conv" || type === "morph") {
+      for (var r = 0; r <= R - k; r++) for (var c = 0; c <= C - k; c++) positions.push([r, c]);
+    }
+    var total = type === "hist-eq" ? a.hist.length : type === "levels" ? a.steps.length : positions.length;
+    var stage = renderAnimStage(a, type);
+    var store = { type: type, positions: positions, matrix: a.matrix, hist: a.hist, levels: a.steps, stages: a.stages };
+    return '<div class="anim" data-anim="' + p.id + '" data-type="' + type + '" data-state=\'' + esc(JSON.stringify(store)) + "'>" +
+      '<div class="anim-head"><span class="anim-title">' + esc(a.title) + '</span><span class="anim-note">' + esc(a.note) + "</span></div>" +
+      stage +
+      '<div class="anim-controls"><button class="btn" data-anim-prev>上一步</button><button class="btn" data-anim-play>▶ 播放</button><button class="btn" data-anim-next>下一步</button><button class="btn" data-anim-reset>复位</button><span class="anim-step">步骤 0 / ' + total + "</span></div>" +
+      '<div class="anim-caption">' + esc(a.caption) + "</div></div>";
+  }
+  // 各动画类型的舞台 HTML
+  function renderAnimStage(a, type) {
+    var R = a.matrix ? a.matrix.length : 0, C = a.matrix ? a.matrix[0].length : 0;
+    if (type === "hist-eq") {
+      var bars = a.hist[0].map(function (h, i) {
+        return '<div class="anim-bar" data-i="' + i + '" style="height:' + (h * 12) + 'px"></div>';
+      }).join("");
+      return '<div class="anim-stage"><div class="anim-bars" data-cols="' + a.hist[0].length + '">' + bars + "</div>" +
+        '<div class="anim-side"><div class="anim-stage-label" data-stage-label></div></div></div>';
+    }
     var cells = "";
     for (var r = 0; r < R; r++) for (var c = 0; c < C; c++) {
-      cells += '<div class="anim-cell" data-r="' + r + '" data-c="' + c + '">' + a.matrix[r][c] + "</div>";
+      var v = a.matrix[r][c];
+      cells += '<div class="anim-cell" data-r="' + r + '" data-c="' + c + '">' + v + "</div>";
     }
-    var kc = a.kernel.flat().map(function (v) { return '<div class="anim-kc">' + v + "</div>"; }).join("");
-    return '<div class="anim" data-anim="' + p.id + '" data-positions=\'' + esc(JSON.stringify(positions)) + "'>" +
-      '<div class="anim-head"><span class="anim-title">' + esc(a.title) + '</span><span class="anim-note">' + esc(a.note) + "</span></div>" +
-      '<div class="anim-stage"><div class="anim-grid" data-rows="' + R + '" data-cols="' + C + '">' + cells + "</div>" +
-      '<div class="anim-kernel"><div class="anim-kernel-title">3×3 核</div><div class="anim-kernel-grid">' + kc + "</div></div></div>" +
-      '<div class="anim-controls"><button class="btn" data-anim-prev>上一步</button><button class="btn" data-anim-play>▶ 播放</button><button class="btn" data-anim-next>下一步</button><button class="btn" data-anim-reset>复位</button><span class="anim-step">步骤 0 / ' + positions.length + "</span></div>" +
-      '<div class="anim-caption">' + esc(a.caption) + "</div></div>";
+    var grid = '<div class="anim-grid" data-rows="' + R + '" data-cols="' + C + '">' + cells + "</div>";
+    if (type === "conv") {
+      var kc = a.kernel.flat().map(function (v) { return '<div class="anim-kc">' + v + "</div>"; }).join("");
+      return '<div class="anim-stage">' + grid +
+        '<div class="anim-kernel"><div class="anim-kernel-title">3×3 核</div><div class="anim-kernel-grid">' + kc + "</div></div></div>";
+    }
+    if (type === "morph") {
+      return '<div class="anim-stage">' + grid +
+        '<div class="anim-kernel"><div class="anim-kernel-title">3×3 结构元素</div><div class="anim-kernel-grid">' +
+        '<div class="anim-kc">1</div><div class="anim-kc">1</div><div class="anim-kc">1</div>' +
+        '<div class="anim-kc">1</div><div class="anim-kc">1</div><div class="anim-kc">1</div>' +
+        '<div class="anim-kc">1</div><div class="anim-kc">1</div><div class="anim-kc">1</div></div></div></div>';
+    }
+    // levels：量化灰度阵列
+    return '<div class="anim-stage">' + grid + '<div class="anim-side"><div class="anim-stage-label" data-level-label></div></div></div>';
   }
   function renderChapterImages(chId) {
     return renderImageList((attachments.chapterImages && attachments.chapterImages[chId]) || []);
@@ -805,24 +837,50 @@
   // ---------- 事件绑定 ----------
   function bindAnimations(root) {
     root.querySelectorAll(".anim").forEach(function (anim) {
-      var positions = JSON.parse(anim.dataset.positions);
-      var total = positions.length;
-      var grid = anim.querySelector(".anim-grid");
+      var st = JSON.parse(anim.dataset.state);
+      var total = st.type === "hist-eq" ? st.hist.length : st.type === "levels" ? st.levels.length : st.positions.length;
       var stepEl = anim.querySelector(".anim-step");
       var playBtn = anim.querySelector("[data-anim-play]");
       var timer = null;
       var step = 0;
       function stop() { if (timer) { clearInterval(timer); timer = null; playBtn.textContent = "▶ 播放"; } }
-      function paint(idx) {
+      function paintNeighbors(idx) {
+        var grid = anim.querySelector(".anim-grid");
+        if (!grid) return;
         grid.querySelectorAll(".anim-cell").forEach(function (cell) { cell.classList.remove("anim-hl"); });
-        if (idx > 0 && idx <= total) {
-          var pos = positions[idx - 1], r0 = pos[0], c0 = pos[1], k = 3;
+        if (idx > 0 && idx <= st.positions.length) {
+          var pos = st.positions[idx - 1], r0 = pos[0], c0 = pos[1], k = 3;
           grid.querySelectorAll(".anim-cell").forEach(function (cell) {
             var r = +cell.dataset.r, c = +cell.dataset.c;
             if (r >= r0 && r < r0 + k && c >= c0 && c < c0 + k) cell.classList.add("anim-hl");
           });
         }
+      }
+      function paintLevels(idx) {
+        var levels = st.levels[idx];
+        anim.querySelectorAll(".anim-cell").forEach(function (cell) {
+          var raw = st.matrix[+cell.dataset.r][+cell.dataset.c];
+          var q = levels <= 1 ? 0 : Math.round(Math.round(raw / 255 * (levels - 1)) / (levels - 1) * 255);
+          cell.style.background = "rgb(" + q + "," + q + "," + q + ")";
+          cell.style.color = q > 128 ? "#1c2433" : "#fff";
+          cell.textContent = q;
+        });
+        var lab = anim.querySelector("[data-level-label]");
+        if (lab) lab.textContent = "当前灰度级：" + levels + " 级";
+      }
+      function paintHist(idx) {
+        var h = st.hist[idx];
+        anim.querySelectorAll(".anim-bar").forEach(function (bar, i) {
+          bar.style.height = (h[i] * 12) + "px";
+        });
+        var lab = anim.querySelector("[data-stage-label]");
+        if (lab) lab.textContent = st.stages[idx];
+      }
+      function paint(idx) {
         stepEl.textContent = "步骤 " + idx + " / " + total;
+        if (st.type === "conv" || st.type === "morph") paintNeighbors(idx);
+        else if (st.type === "levels") paintLevels(idx);
+        else if (st.type === "hist-eq") paintHist(idx);
       }
       anim.querySelector("[data-anim-next]").onclick = function () { stop(); step = Math.min(total, step + 1); paint(step); };
       anim.querySelector("[data-anim-prev]").onclick = function () { stop(); step = Math.max(0, step - 1); paint(step); };
@@ -837,6 +895,7 @@
           paint(step);
         }, 850);
       };
+      paint(0);
     });
   }
   function bindPointClicks(root) {

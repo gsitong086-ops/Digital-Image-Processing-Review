@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 280" font-family="'Microsoft YaHei','PingFang SC',system-ui,sans-serif">
+  <rect x="0" y="0" width="480" height="280" fill="#f7f9fd"/>
+  <text x="240" y="22" text-anchor="middle" font-size="13" font-weight="700" fill="#1c2433">常见噪声的直方图分布形态（自绘示意图）</text>
+
+  <!-- 1 高斯：对称钟形 -->
+  <g>
+    <text x="80" y="52" text-anchor="middle" font-size="12" font-weight="700" fill="#1c2433">高斯噪声</text>
+    <line x1="25" y1="120" x2="135" y2="120" stroke="#8895a8"/>
+    <line x1="25" y1="62" x2="25" y2="120" stroke="#8895a8"/>
+    <path d="M25,118 Q80,66 135,118" fill="none" stroke="#2563eb" stroke-width="2"/>
+    <text x="80" y="136" text-anchor="middle" font-size="10" fill="#566178">中心对称钟形</text>
+  </g>
+
+  <!-- 2 瑞利：右偏单峰贴近 0 -->
+  <g>
+    <text x="240" y="52" text-anchor="middle" font-size="12" font-weight="700" fill="#1c2433">瑞利噪声</text>
+    <line x1="185" y1="120" x2="295" y2="120" stroke="#8895a8"/>
+    <line x1="185" y1="62" x2="185" y2="120" stroke="#8895a8"/>
+    <path d="M185,118 Q205,70 240,104 Q275,116 295,118" fill="none" stroke="#2563eb" stroke-width="2"/>
+    <text x="240" y="136" text-anchor="middle" font-size="10" fill="#566178">右偏、单峰贴 0</text>
+  </g>
+
+  <!-- 3 伽马/爱尔朗：右偏拖尾 -->
+  <g>
+    <text x="400" y="52" text-anchor="middle" font-size="12" font-weight="700" fill="#1c2433">伽马（爱尔朗）</text>
+    <line x1="345" y1="120" x2="455" y2="120" stroke="#8895a8"/>
+    <line x1="345" y1="62" x2="345" y2="120" stroke="#8895a8"/>
+    <path d="M345,118 Q362,76 388,100 Q420,112 455,117" fill="none" stroke="#2563eb" stroke-width="2"/>
+    <text x="400" y="136" text-anchor="middle" font-size="10" fill="#566178">单边右偏、拖尾</text>
+  </g>
+
+  <!-- 4 指数：右偏陡降长拖尾 -->
+  <g>
+    <text x="80" y="188" text-anchor="middle" font-size="12" font-weight="700" fill="#1c2433">指数噪声</text>
+    <line x1="25" y1="256" x2="135" y2="256" stroke="#8895a8"/>
+    <line x1="25" y1="198" x2="25" y2="256" stroke="#8895a8"/>
+    <path d="M25,202 Q40,232 70,246 Q105,254 135,255" fill="none" stroke="#2563eb" stroke-width="2"/>
+    <text x="80" y="272" text-anchor="middle" font-size="10" fill="#566178">峰值贴 0、长拖尾</text>
+  </g>
+
+  <!-- 5 均匀：矩形 -->
+  <g>
+    <text x="240" y="188" text-anchor="middle" font-size="12" font-weight="700" fill="#1c2433">均匀噪声</text>
+    <line x1="185" y1="256" x2="295" y2="256" stroke="#8895a8"/>
+    <line x1="185" y1="198" x2="185" y2="256" stroke="#8895a8"/>
+    <rect x="195" y="206" width="90" height="50" fill="#2563eb" opacity="0.18" stroke="#2563eb"/>
+    <text x="240" y="272" text-anchor="middle" font-size="10" fill="#566178">区间内等概率（矩形）</text>
+  </g>
+
+  <!-- 6 脉冲（椒盐）：两端孤立尖峰 -->
+  <g>
+    <text x="400" y="188" text-anchor="middle" font-size="12" font-weight="700" fill="#1c2433">脉冲（椒盐）</text>
+    <line x1="345" y1="256" x2="455" y2="256" stroke="#8895a8"/>
+    <line x1="345" y1="198" x2="345" y2="256" stroke="#8895a8"/>
+    <line x1="355" y1="254" x2="355" y2="206" stroke="#2563eb" stroke-width="3"/>
+    <line x1="445" y1="254" x2="445" y2="206" stroke="#2563eb" stroke-width="3"/>
+    <text x="400" y="272" text-anchor="middle" font-size="10" fill="#566178">0 与 255 处孤立 δ 峰</text>
+  </g>
+</svg>
