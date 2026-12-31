@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 260" font-family="'Microsoft YaHei','PingFang SC',system-ui,sans-serif">
+  <rect x="0" y="0" width="420" height="260" fill="#f7f9fd"/>
+  <!-- HSI 双锥体示意：竖轴为强度 I，中间截面周向为色调 H，径向为饱和度 S（自绘示意图，非精确比例） -->
+  <!-- 上下顶点 -->
+  <line x1="210" y1="34" x2="210" y2="226" stroke="#9fb0c9" stroke-width="1.5"/>
+  <circle cx="210" cy="34" r="6" fill="#ffffff" stroke="#888"/>
+  <circle cx="210" cy="226" r="6" fill="#111"/>
+  <!-- 中间彩色截面椭圆 -->
+  <ellipse cx="210" cy="130" rx="92" ry="30" fill="#eef3fb" stroke="#9fb0c9"/>
+  <!-- 圆周色调色带（左起红、黄、绿、青、蓝、品红，绕一周） -->
+  <path d="M 118 130 A 92 30 0 0 1 156 106" fill="none" stroke="#e03131" stroke-width="7"/>
+  <path d="M 156 106 A 92 30 0 0 1 210 100" fill="none" stroke="#f5c518" stroke-width="7"/>
+  <path d="M 210 100 A 92 30 0 0 1 264 106" fill="none" stroke="#2f9e44" stroke-width="7"/>
+  <path d="M 264 106 A 92 30 0 0 1 302 130" fill="none" stroke="#12b5c9" stroke-width="7"/>
+  <path d="M 302 130 A 92 30 0 0 1 264 154" fill="none" stroke="#1971eb" stroke-width="7"/>
+  <path d="M 264 154 A 92 30 0 0 1 156 154" fill="none" stroke="#c839c0" stroke-width="7"/>
+  <path d="M 156 154 A 92 30 0 0 1 118 130" fill="none" stroke="#e03131" stroke-width="7"/>
+  <!-- 径向饱和度指示线 -->
+  <line x1="210" y1="130" x2="302" y2="130" stroke="#5b6b85" stroke-dasharray="4 3" stroke-width="1"/>
+  <circle cx="210" cy="130" r="4" fill="#5b6b85"/>
+  <!-- 标注 -->
+  <text x="222" y="38" font-size="12" fill="#333">白（I 最大）</text>
+  <text x="222" y="230" font-size="12" fill="#333">黑（I 最小）</text>
+  <text x="316" y="134" font-size="12" fill="#5b6b85">S 饱和度（离轴距离）</text>
+  <text x="60" y="96" font-size="12" fill="#333">H 色调（绕轴夹角）</text>
+  <text x="210" y="160" font-size="12" fill="#333" text-anchor="middle">I 强度轴</text>
+  <text x="210" y="250" font-size="10" fill="#888" text-anchor="middle">自绘示意图：周向=色调，径向=饱和度，竖直方向=强度，未按真实几何比例绘制</text>
+</svg>

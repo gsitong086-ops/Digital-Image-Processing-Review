@@ -46,6 +46,12 @@ window.KB_ATTACHMENTS = {
     "c6-2-1": [
       { src: "assets/svg/rgb-cube.svg", caption: "RGB 颜色立方体：R/G/B 与 C/M/Y、黑、白八个顶点（自绘示意图）" }
     ],
+    "c6-2-3": [
+      { src: "assets/svg/hsi-cone.svg", caption: "HSI 双锥体：周向为色调 H、径向为饱和度 S、竖直轴为强度 I，强度与颜色解耦（自绘示意图）" }
+    ],
+    "c6-1-3": [
+      { src: "assets/svg/cie-chromaticity.svg", caption: "CIE 色度图：舌形光谱轨迹，三原色三角形包围其可混合色域，两点连线为加色混合轨迹（自绘示意图，非精确坐标）" }
+    ],
     "c7-2-1": [
       { src: "assets/svg/morphology.svg", caption: "腐蚀与膨胀：腐蚀使前景收缩、剥离凸出，膨胀使前景加厚、填补缺口（自绘示意图）" }
     ]

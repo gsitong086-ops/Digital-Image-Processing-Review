@@ -391,9 +391,12 @@
     nos.forEach(function (no) {
       var h = hwById[no]; if (!h) return;
       html += '<div class="ex-card"><div class="ex-title"><span class="tag">例题</span>' + esc(h.title) + "</div>" +
-        '<div class="ex-text"><b>题目：</b>' + esc(h.text) + "</div>" +
-        '<div class="ex-answer"><b>解答：</b>' + esc(h.answer) + "</div>" +
-        '<div class="source-line">来源：' + esc(h.source.file) + " " + esc(h.source.loc || "") + "</div></div>";
+        '<div class="ex-text"><b>题目：</b>' + esc(h.text) + "</div>";
+      if (h.approach) html += '<div class="ex-approach"><b>解题思路：</b>' + esc(h.approach) + "</div>";
+      html += '<div class="ex-answer"><b>解答：</b>' + esc(h.answer) + "</div>";
+      if (h.pitfall) html += '<div class="ex-pitfall"><b>易错点：</b>' + esc(h.pitfall) + "</div>";
+      if (h.basis) html += '<div class="source-line">依据：' + esc(h.basis) + "</div>";
+      html += '<div class="source-line">来源：' + esc(h.source.file) + " " + esc(h.source.loc || "") + "</div></div>";
     });
     return html + "</div>";
   }

@@ -32,6 +32,7 @@ window.KB_CH7 = {
           ],
           relations: ["膨胀", "开运算", "边界提取"],
           pitfalls: ["腐蚀使前景对象变小、变细；不能只收缩不考虑连通性。"],
+          summary: "腐蚀把前景对象向内收缩：结构元平移后必须完全落在 A 内才保留原点。用途是分离粘连对象、剥除小于结构元的凸出与毛刺；腐蚀结果与原图相减可得到对象边界，先腐蚀后膨胀即开运算。",
           sources: [
             { type: "PPT课件", file: "Chapter_09_Mathematical_Morphologyv2_中文.pptx", loc: "p14–18" },
             { type: "教材", file: "Gonzalez《数字图像处理》第四版", loc: "p472" }
@@ -45,6 +46,7 @@ window.KB_CH7 = {
           ],
           relations: ["腐蚀", "闭运算"],
           pitfalls: ["膨胀使前景对象变大、变粗；与腐蚀互为对偶。"],
+          summary: "膨胀把前景对象向外加厚：反射后的结构元平移后只要与 A 有重叠即保留原点。用途是架接缺口、修复断裂与凹陷、连接相邻区域；先膨胀后腐蚀即闭运算，膨胀与腐蚀关于补集和映像互为对偶。",
           sources: [
             { type: "PPT课件", file: "Chapter_09_Mathematical_Morphologyv2_中文.pptx", loc: "p19–22" },
             { type: "教材", file: "Gonzalez《数字图像处理》第四版", loc: "p474" }
@@ -58,6 +60,7 @@ window.KB_CH7 = {
             "对偶性是形态学公式推导的常用性质，开闭运算等后续操作也建立在腐蚀、膨胀及其对偶关系之上。"
           ],
           relations: ["腐蚀", "膨胀"],
+          summary: "腐蚀与膨胀相对于集合补集和反射互为对偶：对前景做腐蚀等价于对背景做膨胀，反之亦然。这条对偶性是开闭运算对偶、形态学公式推导与灰度形态学的基础。",
           sources: [
             { type: "PPT课件", file: "Chapter_09_Mathematical_Morphologyv2_中文.pptx", loc: "p23" },
             { type: "教材", file: "Gonzalez《数字图像处理》第四版", loc: "p476" }
@@ -75,6 +78,7 @@ window.KB_CH7 = {
             { expr: "A ∘ B = (A ⊖ B) ⊕ B", latex: "A\\circ B=(A\\ominus B)\\oplus B", meaning: "开运算：先腐蚀后膨胀" }
           ],
           relations: ["腐蚀", "膨胀", "闭运算"],
+          summary: "开运算 = 先腐蚀后膨胀。结构元在 A 内侧滚动，圆化外凸角、移除小于结构元的突出物与孤立亮点，结果仍是 A 的子集（不会让物体变大）；常用于去除小的亮细节而保留大结构。",
           sources: [
             { type: "PPT课件", file: "Chapter_09_Mathematical_Morphologyv2_中文.pptx", loc: "p25–27" },
             { type: "教材", file: "Gonzalez《数字图像处理》第四版", loc: "p476" }
@@ -88,6 +92,7 @@ window.KB_CH7 = {
           ],
           relations: ["开运算", "膨胀", "腐蚀"],
           pitfalls: ["开运算先腐后胀，闭运算先胀后腐；二者互为对偶。"],
+          summary: "闭运算 = 先膨胀后腐蚀。结构元在 A 外侧滚动，圆化内凹角、弥合细小缺口与裂缝、填充小孔洞，结果包含 A（不会让物体变小）；与开运算互为对偶。",
           sources: [
             { type: "PPT课件", file: "Chapter_09_Mathematical_Morphologyv2_中文.pptx", loc: "p28–30" },
             { type: "教材", file: "Gonzalez《数字图像处理》第四版", loc: "p476" }
@@ -97,6 +102,7 @@ window.KB_CH7 = {
           id: "c7-3-3", title: "开/闭运算性质与形态学滤波", level: "理解",
           definition: "开运算、闭运算都满足传递性（再次运算不再产生变化）。先开运算再闭运算可在尽量少扭曲图像的前提下消除噪声：去除背景亮点和内部暗噪声，保持目标结构。",
           relations: ["开运算", "闭运算", "噪声去除"],
+          summary: "开闭运算都满足单调与幂等（重复运算不再改变结果）。先开后闭的组合可在尽量少扭曲目标的前提下同时去掉背景亮点和内部暗噪声；结构元尺寸须小于目标结构宽度，否则会伤及其余结构。",
           sources: [
             { type: "PPT课件", file: "Chapter_09_Mathematical_Morphologyv2_中文.pptx", loc: "p32–38" },
             { type: "教材", file: "Gonzalez《数字图像处理》第四版", loc: "p476" }
@@ -123,6 +129,7 @@ window.KB_CH7 = {
             { expr: "β(A) = A − (A ⊖ B)", latex: "\\beta(A)=A-(A\\ominus B)", meaning: "边界提取：原图减腐蚀结果" }
           ],
           relations: ["腐蚀", "区域填充"],
+          summary: "边界提取用原图减去腐蚀结果：腐蚀剥掉最外一圈，相减后留下一像素厚的轮廓。这是腐蚀最直接的应用之一，常作为后续区域分析的前置步骤。",
           sources: [
             { type: "PPT课件", file: "Chapter_09_Mathematical_Morphologyv2_中文.pptx", loc: "p43–44" },
             { type: "教材", file: "Gonzalez《数字图像处理》第四版", loc: "p483" }
@@ -135,6 +142,7 @@ window.KB_CH7 = {
             { expr: "Xₖ = (X(k−1) ⊕ B) ∩ Aᶜ", latex: "X_k=(X_{k-1}\\oplus B)\\cap A^c", meaning: "孔洞填充迭代式；Aᶜ 把结果限制在背景内" }
           ],
           relations: ["膨胀", "连通分量"],
+          summary: "孔洞填充从边界内一个种子点出发，用十字形结构元反复膨胀并与背景补集相交，把结果约束在背景内，迭代到不再变化即填满被边界包围的孔洞；与连通分量提取的区别是与补集相交而非与前景相交。",
           sources: [
             { type: "PPT课件", file: "Chapter_09_Mathematical_Morphologyv2_中文.pptx", loc: "p45–49" },
             { type: "教材", file: "Gonzalez《数字图像处理》第四版", loc: "p483" }
@@ -144,6 +152,7 @@ window.KB_CH7 = {
           id: "c7-4-3", title: "连通分量提取", level: "掌握",
           definition: "给定连通分量上一个种子点，用正方形 SE 反复膨胀并与 A 求交集，迭代到稳定，可提取整个连通分量；与孔洞填充类似，只是使用 A 而不是 A 的补集。",
           relations: ["连通性", "孔洞填充"],
+          summary: "连通分量提取从分量内一个种子点出发，用方形结构元反复膨胀并与前景 A 相交，迭代到稳定即把整个连通分量取出。流程与孔洞填充对偶：一个用前景 A 约束，一个用背景补集约束。",
           sources: [
             { type: "PPT课件", file: "Chapter_09_Mathematical_Morphologyv2_中文.pptx", loc: "p50–53" },
             { type: "教材", file: "Gonzalez《数字图像处理》第四版", loc: "p485" }
@@ -177,6 +186,7 @@ window.KB_CH7 = {
           definition: "灰度腐蚀：SE 原点位于 (x,y) 时，取窗口内图像的最小值；灰度膨胀：取窗口内图像的最大值。对称平顶 SE 原点在中心。腐蚀使背景变暗、小亮点减小、暗特征变大；膨胀相反。",
           bullets: ["灰度腐蚀膨胀同样互为对偶。"],
           relations: ["二值腐蚀", "二值膨胀"],
+          summary: "灰度腐蚀在结构元窗口内取图像最小值，灰度膨胀取最大值。腐蚀使背景变暗、小亮点减小、暗特征变大；膨胀相反。二者可看作二值形态学在灰度取值上的推广，仍互为对偶。",
           sources: [
             { type: "PPT课件", file: "Chapter_09_Mathematical_Morphologyv2_中文.pptx", loc: "p89–94" },
             { type: "教材", file: "Gonzalez《数字图像处理》第四版", loc: "p500" }
@@ -192,6 +202,7 @@ window.KB_CH7 = {
             { expr: "形态学梯度 = δ(f) − ε(f)", latex: "\\delta(f)-\\varepsilon(f)", meaning: "膨胀减腐蚀，突出边缘" }
           ],
           relations: ["灰度腐蚀", "灰度膨胀", "边缘检测"],
+          summary: "灰度开运算移除小亮细节，闭运算突出小暗区域；形态学梯度 = 膨胀结果 − 腐蚀结果，平坦区域被抑制、边缘被增强，可用于灰度图像的边界提取。",
           sources: [
             { type: "PPT课件", file: "Chapter_09_Mathematical_Morphologyv2_中文.pptx", loc: "p95–103" },
             { type: "教材", file: "Gonzalez《数字图像处理》第四版", loc: "p502" }

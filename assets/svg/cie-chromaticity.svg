@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 280" font-family="'Microsoft YaHei','PingFang SC',system-ui,sans-serif">
+  <rect x="0" y="0" width="420" height="280" fill="#f7f9fd"/>
+  <!-- CIE 舌形色度图示意（自绘示意图，边界与色点为示意，非精确 CIE 坐标） -->
+  <!-- 坐标轴 -->
+  <line x1="60" y1="240" x2="380" y2="240" stroke="#9fb0c9" stroke-width="1.2"/>
+  <line x1="60" y1="240" x2="60" y2="40" stroke="#9fb0c9" stroke-width="1.2"/>
+  <text x="372" y="256" font-size="11" fill="#5b6b85">x（红）</text>
+  <text x="34" y="46" font-size="11" fill="#5b6b85">y（绿）</text>
+  <!-- 舌形边界 -->
+  <path d="M 90 232 C 110 150 150 80 210 58 C 270 80 330 150 350 232 Z"
+        fill="#eef3fb" stroke="#9fb0c9" stroke-width="1.4"/>
+  <!-- 光谱轨迹色边（紫端→蓝→绿→黄→红） -->
+  <path d="M 90 232 C 108 160 146 86 206 60" fill="none" stroke="#c839c0" stroke-width="5"/>
+  <path d="M 206 60 C 268 82 326 152 350 232" fill="none" stroke="#1971eb" stroke-width="5"/>
+  <path d="M 206 60 C 180 66 150 86 132 116" fill="none" stroke="#2f9e44" stroke-width="5"/>
+  <path d="M 132 116 C 118 140 106 178 100 214" fill="none" stroke="#f5c518" stroke-width="5"/>
+  <path d="M 100 214 C 96 222 94 228 90 232" fill="none" stroke="#e03131" stroke-width="5"/>
+  <!-- 白光点与三色度顶点 -->
+  <circle cx="210" cy="150" r="5" fill="#ffffff" stroke="#5b6b85"/>
+  <text x="220" y="154" font-size="11" fill="#333">白光</text>
+  <circle cx="120" cy="210" r="4" fill="#e03131"/>
+  <circle cx="210" cy="72" r="4" fill="#2f9e44"/>
+  <circle cx="300" cy="206" r="4" fill="#1971eb"/>
+  <!-- 三原色色域三角 -->
+  <polygon points="120,210 210,72 300,206" fill="none" stroke="#5b6b85" stroke-dasharray="5 4"/>
+  <text x="210" y="272" font-size="10" fill="#888" text-anchor="middle">自绘示意图：三角形内为三原色可混合的色域；连线为加色混合轨迹，未按真实 CIE 坐标绘制</text>
+</svg>
